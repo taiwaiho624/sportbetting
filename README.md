@@ -1,2 +1,36 @@
 # sportbetting
-Sports betting project
+
+香港賽馬會（HKJC）量化研究與策略回測專案。
+
+## 已完成研究
+
+- **[三T（Triple Trio）勝率推算、歷史派彩與稀釋效應實證研究](reports/triple_trio_study.md)**
+  - 數據範圍：2024/25 全季（88 個賽日）、2025/26 全季（88 個賽日）及 2026/27 至今（30 個賽日），共 **206 個本地賽日、618 場三T分關賽事、7,653 匹有效出賽馬**。
+  - 內容：HKJC 三T官方規例核驗（25% 抽水、85% 正獎 / 15% 安慰獎、1/50 安慰獎上限、$2 靈活玩細分與不足 $10 正注回撥儲備）、Harville vs Discounted Harville（Lo–Bacon-Shone）校準、公眾單T與三T擠迫系數分析、Top-K 最佳組合 vs 複式/膽拖對比、精確 Poisson 自稀釋公式、15,000 次單季蒙地卡羅風險模擬。
+
+## 專案結構
+
+```text
+├── data/
+│   ├── hkjc_tt_meetings.json      # 206 個本地賽日三T派彩與滾存資料
+│   ├── hkjc_tt_races.csv          # 618 場三T分關賽事基本資料與單T派彩
+│   └── hkjc_tt_runners.csv        # 7,699 筆馬匹名次與最終獨贏賠率
+├── scripts/
+│   ├── scrape_hkjc_tt.py          # 從 racing.hkjc.com 擷取歷史賽果與賠率
+│   └── analyze_triple_trio.py     # 建模、回測、自稀釋模擬與繪圖
+└── reports/
+    ├── triple_trio_study.md       # 完整研究報告
+    ├── results_summary.json       # 所有量化指標摘要
+    └── figures/                   # 5 張研究圖表
+```
+
+## 重現方式
+
+```bash
+uv venv .venv
+uv pip install --python .venv/bin/python numpy scipy pandas beautifulsoup4 lxml requests matplotlib pypdf
+.venv/bin/python scripts/scrape_hkjc_tt.py
+.venv/bin/python scripts/analyze_triple_trio.py
+```
+
+> 免責聲明：本專案僅供統計建模、組合數學與市場微結構研究參考。

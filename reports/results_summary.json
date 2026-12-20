@@ -1,0 +1,1078 @@
+{
+  "dataset": {
+    "n_meetings_all": 206,
+    "n_meetings_clean": 195,
+    "n_train_mtgs": 86,
+    "n_test_mtgs": 109,
+    "n_leg_races": 616,
+    "n_runners": 7653,
+    "date_min": "2024/09/08",
+    "date_max": "2026/12/20",
+    "seasons": {
+      "2024/25": 88,
+      "2025/26": 88,
+      "2026/27": 30
+    }
+  },
+  "payout_stats": {
+    "rollover_rate": 0.301,
+    "n_paid": 144,
+    "n_rollover": 62,
+    "n_con_cap_1_50": 22,
+    "main_min": 14314.0,
+    "main_max": 31261148.0,
+    "main_mean": 3281204.8680555555,
+    "main_median": 1431981.5,
+    "main_percentiles": {
+      "0.05": 71658.0,
+      "0.1": 107423.0,
+      "0.25": 570919.0,
+      "0.5": 1431982.0,
+      "0.75": 3506284.0,
+      "0.9": 8073859.0,
+      "0.95": 12565917.0
+    },
+    "con_mean": 38690.700980392154,
+    "con_median": 5370.0,
+    "con_percentiles": {
+      "0.1": 469.0,
+      "0.25": 1450.0,
+      "0.5": 5370.0,
+      "0.75": 24564.0,
+      "0.9": 78023.0,
+      "0.95": 159692.0
+    },
+    "by_venue": {
+      "HV": {
+        "n": 87,
+        "rollover_rate": 0.2874,
+        "median_main": 1382170.0
+      },
+      "ST": {
+        "n": 119,
+        "rollover_rate": 0.3109,
+        "median_main": 1498064.0
+      }
+    },
+    "by_season": {
+      "2024/25": {
+        "n": 88,
+        "rollover_rate": 0.25,
+        "median_main": 1683120.0
+      },
+      "2025/26": {
+        "n": 88,
+        "rollover_rate": 0.3636,
+        "median_main": 1201126.0
+      },
+      "2026/27": {
+        "n": 30,
+        "rollover_rate": 0.2667,
+        "median_main": 1414498.0
+      }
+    }
+  },
+  "models": {
+    "train": {
+      "Naive Harville (1,1,1)": {
+        "params": {
+          "g1": 1.0,
+          "g2": 1.0,
+          "g3": 1.0
+        },
+        "win_nll": 2.03163,
+        "trio_nll": 4.45415,
+        "n_win": 256,
+        "n_trio": 258
+      },
+      "Power-FLB Harville": {
+        "params": {
+          "g1": 1.0419,
+          "g2": 1.0419,
+          "g3": 1.0419
+        },
+        "win_nll": 2.03102,
+        "trio_nll": 4.46457,
+        "n_win": 256,
+        "n_trio": 258
+      },
+      "Discounted Harville (Trio MLE)": {
+        "params": {
+          "g1": 0.8774,
+          "g2": 0.8888,
+          "g3": 0.9079
+        },
+        "win_nll": 2.04079,
+        "trio_nll": 4.44265,
+        "n_win": 256,
+        "n_trio": 258
+      },
+      "Discounted Harville (Ord MLE)": {
+        "params": {
+          "g1": 1.0419,
+          "g2": 0.9506,
+          "g3": 0.7764
+        },
+        "win_nll": 2.03102,
+        "trio_nll": 4.44513,
+        "n_win": 256,
+        "n_trio": 258
+      }
+    },
+    "test": {
+      "Naive Harville (1,1,1)": {
+        "params": {
+          "g1": 1.0,
+          "g2": 1.0,
+          "g3": 1.0
+        },
+        "win_nll": 2.04237,
+        "trio_nll": 4.4208,
+        "n_win": 323,
+        "n_trio": 327
+      },
+      "Power-FLB Harville": {
+        "params": {
+          "g1": 1.0419,
+          "g2": 1.0419,
+          "g3": 1.0419
+        },
+        "win_nll": 2.04062,
+        "trio_nll": 4.42676,
+        "n_win": 323,
+        "n_trio": 327
+      },
+      "Discounted Harville (Trio MLE)": {
+        "params": {
+          "g1": 0.8774,
+          "g2": 0.8888,
+          "g3": 0.9079
+        },
+        "win_nll": 2.05429,
+        "trio_nll": 4.42007,
+        "n_win": 323,
+        "n_trio": 327
+      },
+      "Discounted Harville (Ord MLE)": {
+        "params": {
+          "g1": 1.0419,
+          "g2": 0.9506,
+          "g3": 0.7764
+        },
+        "win_nll": 2.04062,
+        "trio_nll": 4.4224,
+        "n_win": 323,
+        "n_trio": 327
+      }
+    },
+    "public_trio_params": {
+      "d1": 0.72,
+      "d2": 0.7796,
+      "d3": 0.8615,
+      "bias": 0.0063
+    },
+    "public_trio_test_r2": 0.9382,
+    "public_trio_test_rmse_log": 0.3034,
+    "crowding_factor_q5_vs_trio": 1.3146,
+    "crowding_factor_q5_vs_trio_model": 1.4613,
+    "crowding_factor_q5_con": 1.3119,
+    "corr_main_con_crowding": 0.4512,
+    "noncap_median_tt_over_trio": 0.7278
+  },
+  "flb_table": [
+    {
+      "odds_bin": "1.0-2.5",
+      "n": 165,
+      "avg_odds": 2.004848484848485,
+      "pred_win": 0.4212140954527463,
+      "actual_win": 0.4,
+      "actual_top3": 0.7151515151515152,
+      "win_roi": -0.23757575757575755
+    },
+    {
+      "odds_bin": "2.5-4.0",
+      "n": 488,
+      "avg_odds": 3.325204918032787,
+      "pred_win": 0.24930804753877917,
+      "actual_win": 0.26844262295081966,
+      "actual_top3": 0.5881147540983607,
+      "win_roi": -0.12950819672131142
+    },
+    {
+      "odds_bin": "4.0-6.0",
+      "n": 753,
+      "avg_odds": 5.073970783532537,
+      "pred_win": 0.16282857769090497,
+      "actual_win": 0.1752988047808765,
+      "actual_top3": 0.4701195219123506,
+      "win_roi": -0.1370517928286853
+    },
+    {
+      "odds_bin": "6.0-10",
+      "n": 1385,
+      "avg_odds": 8.293501805054152,
+      "pred_win": 0.10105323224899176,
+      "actual_win": 0.09963898916967509,
+      "actual_top3": 0.34512635379061374,
+      "win_roi": -0.2047653429602887
+    },
+    {
+      "odds_bin": "10-15",
+      "n": 994,
+      "avg_odds": 12.866197183098592,
+      "pred_win": 0.06448626844382851,
+      "actual_win": 0.056338028169014086,
+      "actual_top3": 0.22937625754527163,
+      "win_roi": -0.2917505030181087
+    },
+    {
+      "odds_bin": "15-25",
+      "n": 1153,
+      "avg_odds": 19.9254119687771,
+      "pred_win": 0.04217378204040695,
+      "actual_win": 0.03295750216825672,
+      "actual_top3": 0.1673894189071986,
+      "win_roi": -0.35125758889852554
+    },
+    {
+      "odds_bin": "25-50",
+      "n": 1222,
+      "avg_odds": 36.11538461538461,
+      "pred_win": 0.024199575234616036,
+      "actual_win": 0.031096563011456628,
+      "actual_top3": 0.1088379705400982,
+      "win_roi": 0.03846153846153855
+    },
+    {
+      "odds_bin": "50+",
+      "n": 1493,
+      "avg_odds": 101.66711319490958,
+      "pred_win": 0.013376489566518443,
+      "actual_win": 0.006028131279303416,
+      "actual_top3": 0.034829202947086406,
+      "win_roi": -0.46215673141326186
+    }
+  ],
+  "trio_topk_check": [
+    {
+      "K": 1,
+      "hits": 46,
+      "exp_hits": 39.9,
+      "roi": 0.0764,
+      "edge_vs_takeout": 0.3979
+    },
+    {
+      "K": 3,
+      "hits": 97,
+      "exp_hits": 95.4,
+      "roi": -0.0989,
+      "edge_vs_takeout": 0.1702
+    },
+    {
+      "K": 5,
+      "hits": 139,
+      "exp_hits": 136.2,
+      "roi": -0.079,
+      "edge_vs_takeout": 0.1961
+    },
+    {
+      "K": 10,
+      "hits": 210,
+      "exp_hits": 208.7,
+      "roi": -0.1202,
+      "edge_vs_takeout": 0.1426
+    },
+    {
+      "K": 20,
+      "hits": 304,
+      "exp_hits": 299.9,
+      "roi": -0.1316,
+      "edge_vs_takeout": 0.1278
+    },
+    {
+      "K": 50,
+      "hits": 442,
+      "exp_hits": 434.8,
+      "roi": -0.1924,
+      "edge_vs_takeout": 0.0488
+    }
+  ],
+  "crowding_quintiles": [
+    {
+      "qbin": "Q1_Longshot",
+      "n": 26,
+      "med_p": 5.072599120352041e-07,
+      "med_div": 7981659.5,
+      "med_p_over_m_trio": 0.8071893228695576,
+      "med_tt_div_over_trio": 0.5333863208130324,
+      "med_crowd_main": 1.876315176120068,
+      "med_crowd_con": 1.0386758244664236,
+      "med_actual_over_fair": 0.2806845705708386,
+      "mean_actual_over_fair": 0.3530925114178186
+    },
+    {
+      "qbin": "Q2_MedLong",
+      "n": 26,
+      "med_p": 1.7874195649379772e-06,
+      "med_div": 3590474.5,
+      "med_p_over_m_trio": 1.0728463553394276,
+      "med_tt_div_over_trio": 0.9983135143514332,
+      "med_crowd_main": 1.002035084980195,
+      "med_crowd_con": 1.1461179990725,
+      "med_actual_over_fair": 0.5372016305173943,
+      "mean_actual_over_fair": 0.8017835386631552
+    },
+    {
+      "qbin": "Q3_Middle",
+      "n": 26,
+      "med_p": 4.1845313003722455e-06,
+      "med_div": 1498291.0,
+      "med_p_over_m_trio": 1.1706295753054294,
+      "med_tt_div_over_trio": 0.8701090434909926,
+      "med_crowd_main": 1.15045712194113,
+      "med_crowd_con": 1.205678619170252,
+      "med_actual_over_fair": 0.6656285239774846,
+      "mean_actual_over_fair": 0.8923372415295913
+    },
+    {
+      "qbin": "Q4_ModFav",
+      "n": 26,
+      "med_p": 1.115847825472501e-05,
+      "med_div": 1234842.5,
+      "med_p_over_m_trio": 1.809647713790612,
+      "med_tt_div_over_trio": 1.0907845951723285,
+      "med_crowd_main": 0.9168335734393976,
+      "med_crowd_con": 1.130003750914462,
+      "med_actual_over_fair": 1.3482149506019532,
+      "mean_actual_over_fair": 1.41689244365802
+    },
+    {
+      "qbin": "Q5_HeavyChalk",
+      "n": 26,
+      "med_p": 4.718135898364951e-05,
+      "med_div": 121362.5,
+      "med_p_over_m_trio": 1.4804118898683485,
+      "med_tt_div_over_trio": 0.7608485675262568,
+      "med_crowd_main": 1.314630893616638,
+      "med_crowd_con": 1.3119161332723532,
+      "med_actual_over_fair": 0.6668594891243388,
+      "mean_actual_over_fair": 0.8994284292749979
+    }
+  ],
+  "backtest_train": [
+    {
+      "K": 1,
+      "cost_per_mtg_2": 2,
+      "cost_per_mtg_10": 10,
+      "avg_p_main": 0.000327,
+      "avg_p_con": 0.004964,
+      "exp_hits": 0.03,
+      "hits_main": 0,
+      "hits_con": 1,
+      "roi_nodil_10": -0.6674,
+      "roi_dil_10": -0.6676,
+      "roi_dil_2": -0.6675
+    },
+    {
+      "K": 10,
+      "cost_per_mtg_2": 20,
+      "cost_per_mtg_10": 100,
+      "avg_p_main": 0.002478,
+      "avg_p_con": 0.022396,
+      "exp_hits": 0.21,
+      "hits_main": 0,
+      "hits_con": 2,
+      "roi_nodil_10": -0.8386,
+      "roi_dil_10": -0.8388,
+      "roi_dil_2": -0.8386
+    },
+    {
+      "K": 50,
+      "cost_per_mtg_2": 100,
+      "cost_per_mtg_10": 500,
+      "avg_p_main": 0.008623,
+      "avg_p_con": 0.0568,
+      "exp_hits": 0.74,
+      "hits_main": 2,
+      "hits_con": 5,
+      "roi_nodil_10": 0.8702,
+      "roi_dil_10": 0.8516,
+      "roi_dil_2": 0.8665
+    },
+    {
+      "K": 64,
+      "cost_per_mtg_2": 128,
+      "cost_per_mtg_10": 640,
+      "avg_p_main": 0.010327,
+      "avg_p_con": 0.064384,
+      "exp_hits": 0.89,
+      "hits_main": 2,
+      "hits_con": 6,
+      "roi_nodil_10": 0.4764,
+      "roi_dil_10": 0.4619,
+      "roi_dil_2": 0.4735
+    },
+    {
+      "K": 125,
+      "cost_per_mtg_2": 250,
+      "cost_per_mtg_10": 1250,
+      "avg_p_main": 0.016583,
+      "avg_p_con": 0.090985,
+      "exp_hits": 1.43,
+      "hits_main": 3,
+      "hits_con": 8,
+      "roi_nodil_10": 0.1693,
+      "roi_dil_10": 0.1588,
+      "roi_dil_2": 0.1672
+    },
+    {
+      "K": 216,
+      "cost_per_mtg_2": 432,
+      "cost_per_mtg_10": 2160,
+      "avg_p_main": 0.02402,
+      "avg_p_con": 0.119313,
+      "exp_hits": 2.07,
+      "hits_main": 3,
+      "hits_con": 10,
+      "roi_nodil_10": -0.2849,
+      "roi_dil_10": -0.2912,
+      "roi_dil_2": -0.2862
+    },
+    {
+      "K": 500,
+      "cost_per_mtg_2": 1000,
+      "cost_per_mtg_10": 5000,
+      "avg_p_main": 0.041323,
+      "avg_p_con": 0.174489,
+      "exp_hits": 3.55,
+      "hits_main": 4,
+      "hits_con": 13,
+      "roi_nodil_10": -0.4686,
+      "roi_dil_10": -0.4743,
+      "roi_dil_2": -0.4697
+    },
+    {
+      "K": 1000,
+      "cost_per_mtg_2": 2000,
+      "cost_per_mtg_10": 10000,
+      "avg_p_main": 0.062965,
+      "avg_p_con": 0.231955,
+      "exp_hits": 5.41,
+      "hits_main": 4,
+      "hits_con": 17,
+      "roi_nodil_10": -0.6916,
+      "roi_dil_10": -0.6948,
+      "roi_dil_2": -0.6922
+    },
+    {
+      "K": 2000,
+      "cost_per_mtg_2": 4000,
+      "cost_per_mtg_10": 20000,
+      "avg_p_main": 0.09363,
+      "avg_p_con": 0.302007,
+      "exp_hits": 8.05,
+      "hits_main": 6,
+      "hits_con": 24,
+      "roi_nodil_10": -0.5982,
+      "roi_dil_10": -0.6087,
+      "roi_dil_2": -0.6004
+    },
+    {
+      "K": 5000,
+      "cost_per_mtg_2": 10000,
+      "cost_per_mtg_10": 50000,
+      "avg_p_main": 0.15194,
+      "avg_p_con": 0.411379,
+      "exp_hits": 13.07,
+      "hits_main": 10,
+      "hits_con": 30,
+      "roi_nodil_10": 0.071,
+      "roi_dil_10": -0.0932,
+      "roi_dil_2": 0.0322
+    }
+  ],
+  "backtest_test": [
+    {
+      "K": 1,
+      "cost_per_mtg_2": 2,
+      "cost_per_mtg_10": 10,
+      "avg_p_main": 0.000307,
+      "avg_p_con": 0.004534,
+      "exp_hits": 0.03,
+      "hits_main": 0,
+      "hits_con": 1,
+      "roi_nodil_10": -0.7679,
+      "roi_dil_10": -0.768,
+      "roi_dil_2": -0.7679
+    },
+    {
+      "K": 10,
+      "cost_per_mtg_2": 20,
+      "cost_per_mtg_10": 100,
+      "avg_p_main": 0.002226,
+      "avg_p_con": 0.019203,
+      "exp_hits": 0.24,
+      "hits_main": 0,
+      "hits_con": 2,
+      "roi_nodil_10": -0.8898,
+      "roi_dil_10": -0.8899,
+      "roi_dil_2": -0.8898
+    },
+    {
+      "K": 50,
+      "cost_per_mtg_2": 100,
+      "cost_per_mtg_10": 500,
+      "avg_p_main": 0.007697,
+      "avg_p_con": 0.050413,
+      "exp_hits": 0.84,
+      "hits_main": 0,
+      "hits_con": 4,
+      "roi_nodil_10": -0.9035,
+      "roi_dil_10": -0.9039,
+      "roi_dil_2": -0.9036
+    },
+    {
+      "K": 64,
+      "cost_per_mtg_2": 128,
+      "cost_per_mtg_10": 640,
+      "avg_p_main": 0.009224,
+      "avg_p_con": 0.057949,
+      "exp_hits": 1.01,
+      "hits_main": 0,
+      "hits_con": 7,
+      "roi_nodil_10": -0.897,
+      "roi_dil_10": -0.8973,
+      "roi_dil_2": -0.897
+    },
+    {
+      "K": 125,
+      "cost_per_mtg_2": 250,
+      "cost_per_mtg_10": 1250,
+      "avg_p_main": 0.014839,
+      "avg_p_con": 0.082393,
+      "exp_hits": 1.62,
+      "hits_main": 3,
+      "hits_con": 13,
+      "roi_nodil_10": 2.5074,
+      "roi_dil_10": 2.369,
+      "roi_dil_2": 2.4787
+    },
+    {
+      "K": 216,
+      "cost_per_mtg_2": 432,
+      "cost_per_mtg_10": 2160,
+      "avg_p_main": 0.021545,
+      "avg_p_con": 0.108832,
+      "exp_hits": 2.35,
+      "hits_main": 3,
+      "hits_con": 18,
+      "roi_nodil_10": 1.1161,
+      "roi_dil_10": 1.0353,
+      "roi_dil_2": 1.0993
+    },
+    {
+      "K": 500,
+      "cost_per_mtg_2": 1000,
+      "cost_per_mtg_10": 5000,
+      "avg_p_main": 0.037196,
+      "avg_p_con": 0.159765,
+      "exp_hits": 4.05,
+      "hits_main": 10,
+      "hits_con": 25,
+      "roi_nodil_10": 1.2889,
+      "roi_dil_10": 1.2222,
+      "roi_dil_2": 1.2752
+    },
+    {
+      "K": 1000,
+      "cost_per_mtg_2": 2000,
+      "cost_per_mtg_10": 10000,
+      "avg_p_main": 0.056915,
+      "avg_p_con": 0.216331,
+      "exp_hits": 6.2,
+      "hits_main": 12,
+      "hits_con": 32,
+      "roi_nodil_10": 0.8103,
+      "roi_dil_10": 0.7322,
+      "roi_dil_2": 0.7939
+    },
+    {
+      "K": 2000,
+      "cost_per_mtg_2": 4000,
+      "cost_per_mtg_10": 20000,
+      "avg_p_main": 0.085017,
+      "avg_p_con": 0.282865,
+      "exp_hits": 9.27,
+      "hits_main": 16,
+      "hits_con": 36,
+      "roi_nodil_10": 0.2969,
+      "roi_dil_10": 0.2428,
+      "roi_dil_2": 0.2855
+    },
+    {
+      "K": 5000,
+      "cost_per_mtg_2": 10000,
+      "cost_per_mtg_10": 50000,
+      "avg_p_main": 0.139014,
+      "avg_p_con": 0.389736,
+      "exp_hits": 15.15,
+      "hits_main": 23,
+      "hits_con": 53,
+      "roi_nodil_10": 0.5938,
+      "roi_dil_10": 0.4171,
+      "roi_dil_2": 0.5529
+    }
+  ],
+  "backtest_all": [
+    {
+      "K": 1,
+      "cost_per_mtg_2": 2,
+      "cost_per_mtg_10": 10,
+      "avg_p_main": 0.000316,
+      "avg_p_con": 0.004724,
+      "exp_hits": 0.06,
+      "hits_main": 0,
+      "hits_con": 2,
+      "roi_nodil_10": -0.7236,
+      "roi_dil_10": -0.7237,
+      "roi_dil_2": -0.7236
+    },
+    {
+      "K": 10,
+      "cost_per_mtg_2": 20,
+      "cost_per_mtg_10": 100,
+      "avg_p_main": 0.002337,
+      "avg_p_con": 0.020611,
+      "exp_hits": 0.46,
+      "hits_main": 0,
+      "hits_con": 4,
+      "roi_nodil_10": -0.8672,
+      "roi_dil_10": -0.8674,
+      "roi_dil_2": -0.8673
+    },
+    {
+      "K": 50,
+      "cost_per_mtg_2": 100,
+      "cost_per_mtg_10": 500,
+      "avg_p_main": 0.008106,
+      "avg_p_con": 0.05323,
+      "exp_hits": 1.58,
+      "hits_main": 2,
+      "hits_con": 9,
+      "roi_nodil_10": -0.1212,
+      "roi_dil_10": -0.1297,
+      "roi_dil_2": -0.1229
+    },
+    {
+      "K": 64,
+      "cost_per_mtg_2": 128,
+      "cost_per_mtg_10": 640,
+      "avg_p_main": 0.009711,
+      "avg_p_con": 0.060787,
+      "exp_hits": 1.89,
+      "hits_main": 2,
+      "hits_con": 13,
+      "roi_nodil_10": -0.2913,
+      "roi_dil_10": -0.2979,
+      "roi_dil_2": -0.2926
+    },
+    {
+      "K": 125,
+      "cost_per_mtg_2": 250,
+      "cost_per_mtg_10": 1250,
+      "avg_p_main": 0.015608,
+      "avg_p_con": 0.086182,
+      "exp_hits": 3.04,
+      "hits_main": 6,
+      "hits_con": 21,
+      "roi_nodil_10": 1.4763,
+      "roi_dil_10": 1.3943,
+      "roi_dil_2": 1.4593
+    },
+    {
+      "K": 216,
+      "cost_per_mtg_2": 432,
+      "cost_per_mtg_10": 2160,
+      "avg_p_main": 0.022636,
+      "avg_p_con": 0.113454,
+      "exp_hits": 4.41,
+      "hits_main": 6,
+      "hits_con": 28,
+      "roi_nodil_10": 0.4982,
+      "roi_dil_10": 0.4503,
+      "roi_dil_2": 0.4883
+    },
+    {
+      "K": 500,
+      "cost_per_mtg_2": 1000,
+      "cost_per_mtg_10": 5000,
+      "avg_p_main": 0.039016,
+      "avg_p_con": 0.166258,
+      "exp_hits": 7.61,
+      "hits_main": 14,
+      "hits_con": 38,
+      "roi_nodil_10": 0.5138,
+      "roi_dil_10": 0.474,
+      "roi_dil_2": 0.5056
+    },
+    {
+      "K": 1000,
+      "cost_per_mtg_2": 2000,
+      "cost_per_mtg_10": 10000,
+      "avg_p_main": 0.059583,
+      "avg_p_con": 0.223221,
+      "exp_hits": 11.62,
+      "hits_main": 16,
+      "hits_con": 49,
+      "roi_nodil_10": 0.1479,
+      "roi_dil_10": 0.1029,
+      "roi_dil_2": 0.1385
+    },
+    {
+      "K": 2000,
+      "cost_per_mtg_2": 4000,
+      "cost_per_mtg_10": 20000,
+      "avg_p_main": 0.088816,
+      "avg_p_con": 0.291307,
+      "exp_hits": 17.32,
+      "hits_main": 22,
+      "hits_con": 60,
+      "roi_nodil_10": -0.0979,
+      "roi_dil_10": -0.1328,
+      "roi_dil_2": -0.1052
+    },
+    {
+      "K": 5000,
+      "cost_per_mtg_2": 10000,
+      "cost_per_mtg_10": 50000,
+      "avg_p_main": 0.144715,
+      "avg_p_con": 0.399281,
+      "exp_hits": 28.22,
+      "hits_main": 33,
+      "hits_con": 83,
+      "roi_nodil_10": 0.3632,
+      "roi_dil_10": 0.1921,
+      "roi_dil_2": 0.3233
+    }
+  ],
+  "struct_all": [
+    {
+      "name": "Box 4x4x4 (64)",
+      "K": 64,
+      "avg_p_main": 0.005439,
+      "avg_p_con": 0.031484,
+      "hits_main": 1,
+      "hits_con": 6,
+      "roi_dil_10": 1.5283
+    },
+    {
+      "name": "1B4L x3 (216)",
+      "K": 216,
+      "avg_p_main": 0.0146,
+      "avg_p_con": 0.060389,
+      "hits_main": 3,
+      "hits_con": 8,
+      "roi_dil_10": 0.2069
+    },
+    {
+      "name": "Box 5x5x5 (1000)",
+      "K": 1000,
+      "avg_p_main": 0.027793,
+      "avg_p_con": 0.092788,
+      "hits_main": 7,
+      "hits_con": 18,
+      "roi_dil_10": -0.3902
+    }
+  ],
+  "jackpot_sweep": [
+    {
+      "jackpot_M": 0.0,
+      "turnover_M": 3.0,
+      "naive_nodil": 0.1783,
+      "crowd_nodil": -0.1815,
+      "crowd_dil_2": -0.1404,
+      "crowd_dil_10": -0.1836,
+      "crowd_dil_50": -0.3229,
+      "crowd_dil_100": -0.4247,
+      "crowd_dil_500": -0.6984
+    },
+    {
+      "jackpot_M": 2.0,
+      "turnover_M": 4.2,
+      "naive_nodil": 0.9424,
+      "crowd_nodil": 0.3413,
+      "crowd_dil_2": 0.3884,
+      "crowd_dil_10": 0.3373,
+      "crowd_dil_50": 0.1538,
+      "crowd_dil_100": 0.0042,
+      "crowd_dil_500": -0.4505
+    },
+    {
+      "jackpot_M": 5.0,
+      "turnover_M": 6.0,
+      "naive_nodil": 1.5154,
+      "crowd_nodil": 0.7335,
+      "crowd_dil_2": 0.7708,
+      "crowd_dil_10": 0.7259,
+      "crowd_dil_50": 0.5484,
+      "crowd_dil_100": 0.3883,
+      "crowd_dil_500": -0.1736
+    },
+    {
+      "jackpot_M": 10.0,
+      "turnover_M": 9.0,
+      "naive_nodil": 1.9611,
+      "crowd_nodil": 1.0385,
+      "crowd_dil_2": 1.0596,
+      "crowd_dil_10": 1.0257,
+      "crowd_dil_50": 0.8801,
+      "crowd_dil_100": 0.736,
+      "crowd_dil_500": 0.1437
+    },
+    {
+      "jackpot_M": 15.0,
+      "turnover_M": 12.0,
+      "naive_nodil": 2.1839,
+      "crowd_nodil": 1.191,
+      "crowd_dil_2": 1.2012,
+      "crowd_dil_10": 1.1744,
+      "crowd_dil_50": 1.0548,
+      "crowd_dil_100": 0.9301,
+      "crowd_dil_500": 0.3607
+    },
+    {
+      "jackpot_M": 20.0,
+      "turnover_M": 15.0,
+      "naive_nodil": 2.3176,
+      "crowd_nodil": 1.2825,
+      "crowd_dil_2": 1.2863,
+      "crowd_dil_10": 1.2643,
+      "crowd_dil_50": 1.1635,
+      "crowd_dil_100": 1.0549,
+      "crowd_dil_500": 0.5201
+    },
+    {
+      "jackpot_M": 30.0,
+      "turnover_M": 21.0,
+      "naive_nodil": 2.4704,
+      "crowd_nodil": 1.3871,
+      "crowd_dil_2": 1.3868,
+      "crowd_dil_10": 1.3704,
+      "crowd_dil_50": 1.2938,
+      "crowd_dil_100": 1.208,
+      "crowd_dil_500": 0.7409
+    },
+    {
+      "jackpot_M": 40.0,
+      "turnover_M": 27.0,
+      "naive_nodil": 2.5553,
+      "crowd_nodil": 1.4452,
+      "crowd_dil_2": 1.4441,
+      "crowd_dil_10": 1.4311,
+      "crowd_dil_50": 1.3693,
+      "crowd_dil_100": 1.2985,
+      "crowd_dil_500": 0.8877
+    },
+    {
+      "jackpot_M": 60.0,
+      "turnover_M": 39.0,
+      "naive_nodil": 2.6467,
+      "crowd_nodil": 1.5077,
+      "crowd_dil_2": 1.5054,
+      "crowd_dil_10": 1.4963,
+      "crowd_dil_50": 1.4519,
+      "crowd_dil_100": 1.3997,
+      "crowd_dil_500": 1.0718
+    },
+    {
+      "jackpot_M": 80.0,
+      "turnover_M": 51.0,
+      "naive_nodil": 2.6951,
+      "crowd_nodil": 1.5408,
+      "crowd_dil_2": 1.5391,
+      "crowd_dil_10": 1.5319,
+      "crowd_dil_50": 1.4972,
+      "crowd_dil_100": 1.4558,
+      "crowd_dil_500": 1.1834
+    },
+    {
+      "jackpot_M": 100.0,
+      "turnover_M": 63.0,
+      "naive_nodil": 2.7251,
+      "crowd_nodil": 1.5614,
+      "crowd_dil_2": 1.5599,
+      "crowd_dil_10": 1.5541,
+      "crowd_dil_50": 1.5256,
+      "crowd_dil_100": 1.4913,
+      "crowd_dil_500": 1.2585
+    }
+  ],
+  "monte_carlo_season": {
+    "Normal $2 Flexi (K=216)": {
+      "season_cost_hkd": 38016,
+      "avg_p_main": 0.02005,
+      "avg_p_con": 0.10601,
+      "expected_main_hits_per_season": 1.76,
+      "prob_zero_main_hits": 0.1676,
+      "prob_lose_money": 0.4761,
+      "prob_lose_half": 0.2684,
+      "mean_roi": 0.3754,
+      "median_roi": 0.0655,
+      "p10_roi": -0.8736,
+      "p90_roi": 1.9768
+    },
+    "Normal $10 Unit (K=216)": {
+      "season_cost_hkd": 190080,
+      "avg_p_main": 0.02005,
+      "avg_p_con": 0.10601,
+      "expected_main_hits_per_season": 1.76,
+      "prob_zero_main_hits": 0.1673,
+      "prob_lose_money": 0.4756,
+      "prob_lose_half": 0.2699,
+      "mean_roi": 0.3429,
+      "median_roi": 0.0649,
+      "p10_roi": -0.8752,
+      "p90_roi": 1.8953
+    },
+    "Normal $2 Flexi (K=2000)": {
+      "season_cost_hkd": 352000,
+      "avg_p_main": 0.07917,
+      "avg_p_con": 0.27393,
+      "expected_main_hits_per_season": 6.97,
+      "prob_zero_main_hits": 0.0005,
+      "prob_lose_money": 0.3103,
+      "prob_lose_half": 0.0465,
+      "mean_roi": 0.3247,
+      "median_roi": 0.2577,
+      "p10_roi": -0.3393,
+      "p90_roi": 1.0787
+    },
+    "Jackpot $20M $10 (K=216)": {
+      "season_cost_hkd": 190080,
+      "avg_p_main": 0.02005,
+      "avg_p_con": 0.10601,
+      "expected_main_hits_per_season": 1.76,
+      "prob_zero_main_hits": 0.1685,
+      "prob_lose_money": 0.3249,
+      "prob_lose_half": 0.2005,
+      "mean_roi": 1.2373,
+      "median_roi": 0.7566,
+      "p10_roi": -0.8754,
+      "p90_roi": 3.8923
+    }
+  },
+  "case_study": {
+    "racedate": "2026/12/20",
+    "venue": "ST",
+    "legs": [
+      5,
+      6,
+      7
+    ],
+    "actual_div": 4415582.0,
+    "actual_con": 5124.0,
+    "actual_combo": "1,3,5/7,10,11/2,6,14",
+    "top10": [
+      {
+        "rank": 1,
+        "combo": "2,3,6/3,7,10/2,6,11",
+        "prob": 0.000181,
+        "one_in": 5533,
+        "est_pub_hkd_naive": 366.7,
+        "est_pub_hkd_crowd": 535.9,
+        "exp_payout_10_crowd": 82395.0,
+        "ev_roi_10_crowd": 0.489
+      },
+      {
+        "rank": 2,
+        "combo": "2,3,6/3,6,10/2,6,11",
+        "prob": 0.000177,
+        "one_in": 5634,
+        "est_pub_hkd_naive": 360.9,
+        "est_pub_hkd_crowd": 527.4,
+        "exp_payout_10_crowd": 83731.0,
+        "ev_roi_10_crowd": 0.4861
+      },
+      {
+        "rank": 3,
+        "combo": "2,3,6/3,7,10/2,6,10",
+        "prob": 0.000168,
+        "one_in": 5944,
+        "est_pub_hkd_naive": 344.1,
+        "est_pub_hkd_crowd": 502.8,
+        "exp_payout_10_crowd": 87828.0,
+        "ev_roi_10_crowd": 0.4777
+      },
+      {
+        "rank": 4,
+        "combo": "2,3,6/3,7,10/2,6,7",
+        "prob": 0.000168,
+        "one_in": 5944,
+        "est_pub_hkd_naive": 344.1,
+        "est_pub_hkd_crowd": 502.8,
+        "exp_payout_10_crowd": 87828.0,
+        "ev_roi_10_crowd": 0.4777
+      },
+      {
+        "rank": 5,
+        "combo": "2,3,6/3,7,10/2,5,6",
+        "prob": 0.000168,
+        "one_in": 5944,
+        "est_pub_hkd_naive": 344.1,
+        "est_pub_hkd_crowd": 502.8,
+        "exp_payout_10_crowd": 87828.0,
+        "ev_roi_10_crowd": 0.4777
+      },
+      {
+        "rank": 6,
+        "combo": "2,3,6/3,6,10/2,6,7",
+        "prob": 0.000165,
+        "one_in": 6052,
+        "est_pub_hkd_naive": 338.6,
+        "est_pub_hkd_crowd": 494.7,
+        "exp_payout_10_crowd": 89252.0,
+        "ev_roi_10_crowd": 0.4748
+      },
+      {
+        "rank": 7,
+        "combo": "2,3,6/3,6,10/2,6,10",
+        "prob": 0.000165,
+        "one_in": 6052,
+        "est_pub_hkd_naive": 338.6,
+        "est_pub_hkd_crowd": 494.7,
+        "exp_payout_10_crowd": 89252.0,
+        "ev_roi_10_crowd": 0.4748
+      },
+      {
+        "rank": 8,
+        "combo": "2,3,6/3,6,10/2,5,6",
+        "prob": 0.000165,
+        "one_in": 6052,
+        "est_pub_hkd_naive": 338.6,
+        "est_pub_hkd_crowd": 494.7,
+        "exp_payout_10_crowd": 89252.0,
+        "ev_roi_10_crowd": 0.4748
+      },
+      {
+        "rank": 9,
+        "combo": "2,3,6/3,6,7/2,6,11",
+        "prob": 0.000148,
+        "one_in": 6755,
+        "est_pub_hkd_naive": 307.2,
+        "est_pub_hkd_crowd": 448.9,
+        "exp_payout_10_crowd": 98366.0,
+        "ev_roi_10_crowd": 0.4562
+      },
+      {
+        "rank": 10,
+        "combo": "2,3,6/3,6,7/2,6,7",
+        "prob": 0.000138,
+        "one_in": 7256,
+        "est_pub_hkd_naive": 288.2,
+        "est_pub_hkd_crowd": 421.1,
+        "exp_payout_10_crowd": 104853.0,
+        "ev_roi_10_crowd": 0.4451
+      }
+    ]
+  }
+}
