@@ -29,12 +29,16 @@
 │   ├── analyze_dt_f4.py           # 孖T、四連環／四重彩與全樣本回扣分析繪圖
 │   └── build_webapp_data.py       # 打包研究結果與模擬 bucket 為 docs/data.js
 ├── docs/                          # GitHub Pages 互動式靜態網頁應用程式
-│   ├── index.html                 # 6 分頁研究儀表板與自稀釋計算機
+│   ├── index.html                 # 7 分頁研究儀表板與自稀釋計算機
 │   ├── styles.css                 # 版面與視覺系統
 │   ├── app.js                     # Chart.js 圖表、表格篩選排序與 Rule 3.7(b) Poisson 計算
 │   ├── data.js                    # 打包後的前端數據
 │   ├── .nojekyll                  # 略過 GitHub Pages Jekyll 建置
 │   └── vendor/chart.umd.min.js    # 本地化 Chart.js v4.4.7
+├── monitor_f4/                    # 四連環／四重彩即時 EV 監控 App（本機 Python 後端）
+│   ├── engine.py                  # Discounted Harville 定價、HKJC 排位/RSS/賽果擷取與紙上結算
+│   ├── server.py                  # 標準庫 ThreadingHTTPServer API 與靜態檔案伺服器
+│   └── static/                    # 監控台前端 UI（含本地 Chart.js）
 └── reports/
     ├── triple_trio_study.md       # 三T完整研究報告（含單T EV 附錄）
     ├── results_summary.json       # 三T所有量化指標摘要
@@ -55,8 +59,17 @@ uv pip install --python .venv/bin/python numpy scipy pandas beautifulsoup4 lxml 
 .venv/bin/python scripts/build_webapp_data.py
 ```
 
+## 四連環／四重彩即時 EV 監控 App（[`monitor_f4/`](monitor_f4/)）
+
+```bash
+.venv/bin/python monitor_f4/server.py --port 8787
+# 啟動後於本機瀏覽器開啟 http://127.0.0.1:8787
+```
+
+功能：自動讀取 HKJC 下一賽日排位表（`racing.hkjc.com`）、掃描 HKJC Racing News RSS 多寶公告、內置近 24 場真實歷史賽例一鍵重播、支援批次貼上即時獨贏賠率、計算無約束 Top-K 四連環與四重彩 Top-10 參考、精確 Rule 3.7(b) Poisson 自稀釋曲線、唯一利潤極大化注碼 `s*`、精確多結果 `¼-Kelly`、`T < 4J` 溢出警報、Flexi 最低注額檢查，以及紙上模擬注單紀錄與 `resultsall` 一鍵自動結算（僅供監測與模擬，不會自動下注）。
+
 ## 互動網頁應用程式
 
-互動式研究儀表板存放於 [`docs/`](docs/)（無需後端伺服器，可直接以 GitHub Pages 部署），涵蓋：總覽、206 賽日派彩紀錄（篩選與排序）、模型校準與擠迫效應、即時 Rule 3.7(b) Poisson 自稀釋計算機、策略回測與蒙地卡羅風險、以及單T EV 檢定與 2026-12-20 沙田實例。
+互動式研究儀表板存放於 [`docs/`](docs/)（無需後端伺服器，已部署於 GitHub Pages：<https://taiwaiho624.github.io/sportbetting/>），涵蓋 7 個分頁：總覽、206 賽日派彩紀錄、模型校準與擠迫效應、即時 Rule 3.7(b) Poisson 自稀釋計算機、策略回測與蒙地卡羅風險、單T EV 檢定，以及孖T與四連環／四重彩全量分析。
 
 > 免責聲明：本專案僅供統計建模、組合數學與市場微結構研究參考。

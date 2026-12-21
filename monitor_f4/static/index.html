@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四連環／四重彩 EV 監控台 · HKJC First 4 &amp; Quartet Monitor</title>
+  <meta name="description" content="HKJC 四連環及四重彩合併彩池即時 EV 監控工具：折讓 Harville 模型、Rule 3.7(b) 自稀釋計算、最佳注碼 s*、T &lt; 4J 溢出警報與模擬注單自動結算。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e5a36'/%3E%3Cpath d='M18 44L32 16L46 44L32 36Z' fill='%23f6f5f0'/%3E%3Ccircle cx='32' cy='46' r='3.5' fill='%23d4af5f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/chart.umd.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="masthead">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="14" fill="#0e5a36"/>
+              <path d="M18 44L32 16L46 44L32 36Z" fill="#f6f5f0"/>
+              <circle cx="32" cy="46" r="4" fill="#d4af5f"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">四連環／四重彩 EV 監控台</h1>
+            <p class="brand-sub">HKJC First 4 &amp; Quartet Merged Pool · 折讓 Harville MLE · Rule 3.7(b) 自稀釋定價</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span id="connStatus" class="status-chip">載入中…</span>
+          <a href="https://taiwaiho624.github.io/sportbetting/#dtf4" target="_blank" rel="noopener noreferrer">研究報告 ↗</a>
+        </div>
+      </div>
+
+      <nav class="tab-nav" aria-label="主要檢視">
+        <button id="tabMonitorBtn" class="tab-btn active" type="button" data-view="monitor">監控計算台</button>
+        <button id="tabLedgerBtn" class="tab-btn" type="button" data-view="ledger">
+          模擬注單紀錄
+          <span id="ledgerBadge" class="tab-badge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==================== VIEW 1: MONITOR ==================== -->
+    <section id="viewMonitor" class="view-panel active">
+
+      <!-- Source & Race Selector Strip -->
+      <div class="source-bar">
+        <div class="source-switch" role="group" aria-label="資料來源">
+          <button id="srcLiveBtn" class="seg-btn active" type="button">HKJC 即時排位</button>
+          <button id="srcPresetBtn" class="seg-btn" type="button">歷史賽例重播</button>
+        </div>
+
+        <div id="liveControls" class="source-controls">
+          <span id="meetingLabel" class="meeting-pill">偵測賽事中…</span>
+          <div id="racePills" class="race-pills" aria-label="選擇場次"></div>
+          <button id="refreshLiveBtn" class="btn btn-ghost btn-sm" type="button">重新載入</button>
+        </div>
+
+        <div id="presetControls" class="source-controls hidden">
+          <select id="presetSelect" class="select-input" aria-label="選擇歷史賽例"></select>
+          <button id="toggleSpoilerBtn" class="btn btn-ghost btn-sm" type="button">顯示官方賽果</button>
+          <span id="presetSpoiler" class="spoiler-pill hidden"></span>
+        </div>
+      </div>
+
+      <!-- Jackpot RSS Announcement Strip -->
+      <div id="newsBanner" class="news-banner">
+        <div class="news-summary">
+          <div class="news-left">
+            <span id="newsDot" class="news-indicator"></span>
+            <strong id="newsHeadline">正在掃描 HKJC 官方 Racing News 多寶公告…</strong>
+            <span id="newsSub" class="news-sub"></span>
+          </div>
+          <div class="news-actions">
+            <button id="toggleNewsBtn" class="btn btn-ghost btn-sm" type="button">展開公告</button>
+            <button id="refreshNewsBtn" class="btn btn-ghost btn-sm" type="button">重掃 RSS</button>
+          </div>
+        </div>
+        <div id="newsDrawer" class="news-drawer hidden"></div>
+      </div>
+
+      <!-- Error / Warning Inline Notice -->
+      <div id="noticeBar" class="notice-bar hidden" role="alert"></div>
+
+      <!-- Hero Signal Strip -->
+      <section class="signal-strip" aria-label="核心 EV 訊號">
+        <div id="verdictCard" class="verdict-card tone-neutral">
+          <span class="verdict-eyebrow">即時訊號判定</span>
+          <strong id="verdictLabel" class="verdict-main">等待輸入賠率</strong>
+          <span id="verdictDetail" class="verdict-sub">請於左側確認各駒獨贏賠率</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="kpi-label">毛派彩率 (0.75T+J)/T</span>
+          <strong id="kpiGross" class="kpi-value num">—</strong>
+          <span id="kpiThreshold" class="kpi-note num">4J 門檻：—</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="kpi-label">目前注碼預期 ROI</span>
+          <strong id="kpiRoi" class="kpi-value num">—</strong>
+          <span id="kpiRoiJ0" class="kpi-note num">無多寶對照：—</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="kpi-label">單場預期淨利 (HK$)</span>
+          <strong id="kpiEvDollars" class="kpi-value num">—</strong>
+          <span id="kpiTicketTotal" class="kpi-note num">總注額：—</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="kpi-label">利潤極大化注碼 s*</span>
+          <strong id="kpiSStar" class="kpi-value num">—</strong>
+          <div class="kpi-note-row">
+            <span id="kpiBStar" class="kpi-note num">總額 B*：—</span>
+            <button id="applySStarBtn" class="mini-link-btn hidden" type="button">套用</button>
+          </div>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="kpi-label">覆蓋命中率 · ¼-Kelly</span>
+          <strong id="kpiHit" class="kpi-value num">—</strong>
+          <span id="kpiKelly" class="kpi-note num">¼-Kelly：—</span>
+        </div>
+      </section>
+
+      <!-- Flexi Minimum Rule Warning -->
+      <div id="flexiWarn" class="flexi-warn hidden" role="status"></div>
+
+      <!-- Main Workspace Grid -->
+      <div class="workspace-grid">
+        <!-- Left Column: Pool Params & Horse Odds -->
+        <div class="ws-col">
+          <section class="card">
+            <div class="card-head">
+              <h2>彩池與注碼設定</h2>
+              <button id="autoPoolBtn" class="mini-link-btn" type="button" title="按歷史迴歸 T = 2.8 + 1.1 × J 填入">自動估算 T</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="inputJ">多寶彩金 J（HK$ 百萬）</label>
+                <input id="inputJ" type="number" step="0.1" min="0" max="50" value="1.0" class="num-input" />
+                <div class="chip-row" data-target="inputJ">
+                  <button type="button" class="chip" data-val="0">$0</button>
+                  <button type="button" class="chip" data-val="0.5">$0.5M</button>
+                  <button type="button" class="chip active" data-val="1.0">$1M</button>
+                  <button type="button" class="chip" data-val="1.5">$1.5M</button>
+                  <button type="button" class="chip" data-val="2.0">$2M</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="inputT">預計／即時彩池總額 T（HK$ 百萬）</label>
+                <input id="inputT" type="number" step="0.1" min="0.2" max="50" value="3.9" class="num-input" />
+                <div class="chip-row" data-target="inputT">
+                  <button type="button" class="chip" data-val="2.8">$2.8M</button>
+                  <button type="button" class="chip active" data-val="3.9">$3.9M</button>
+                  <button type="button" class="chip" data-val="5.0">$5.0M</button>
+                  <button type="button" class="chip" data-val="7.0">$7.0M</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label for="inputCrowd">公眾擠擁度係數 (Crowding)</label>
+                  <span id="crowdVal" class="mono-val num">1.00×</span>
+                </div>
+                <input id="inputCrowd" type="range" min="0.80" max="1.60" step="0.02" value="1.00" class="range-input" />
+                <div class="range-hints">
+                  <span>0.80× 較冷門</span>
+                  <span>1.00× 基準</span>
+                  <span>1.10× 保守</span>
+                  <span>1.60× 極擠擁</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="inputK">Top-K 組合數（無約束最佳機率）</label>
+                <div class="chip-row" data-target="inputK">
+                  <button type="button" class="chip" data-val="5">5 注</button>
+                  <button type="button" class="chip" data-val="10">10 注</button>
+                  <button type="button" class="chip active" data-val="15">15 注</button>
+                  <button type="button" class="chip" data-val="20">20 注</button>
+                  <button type="button" class="chip" data-val="35">35 注</button>
+                </div>
+                <input id="inputK" type="hidden" value="15" />
+              </div>
+
+              <div class="field">
+                <label for="inputStake">每注注碼 s（HK$）</label>
+                <input id="inputStake" type="number" step="1" min="1" max="200000" value="100" class="num-input" />
+                <div class="chip-row" data-target="inputStake">
+                  <button type="button" class="chip" data-val="1">$1*</button>
+                  <button type="button" class="chip" data-val="10">$10</button>
+                  <button type="button" class="chip" data-val="50">$50</button>
+                  <button type="button" class="chip active" data-val="100">$100</button>
+                  <button type="button" class="chip" data-val="500">$500</button>
+                  <button type="button" class="chip" data-val="1000">$1,000</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="inputBankroll">總本金 Bankroll（計算精確 ¼-Kelly）</label>
+                <input id="inputBankroll" type="number" step="1000" min="1000" value="100000" class="num-input" />
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 id="raceTitle">參賽馬匹與獨贏賠率</h2>
+                <p id="raceSubtitle" class="card-sub">—</p>
+              </div>
+              <span id="overroundBadge" class="meta-badge num">Overround —</span>
+            </div>
+
+            <div class="odds-toolbar">
+              <button id="togglePasteBtn" class="btn btn-ghost btn-sm" type="button">批次貼上賠率</button>
+              <button id="sampleOddsBtn" class="btn btn-ghost btn-sm" type="button">填入模擬賠率</button>
+              <span id="oddsOriginBadge" class="origin-tag hidden">模擬示意</span>
+            </div>
+
+            <div id="pastePanel" class="paste-panel hidden">
+              <label for="pasteInput" class="paste-label">貼上格式：`4.5 12 8.2 ...`（按馬號順序）或 `1:4.5, 2:12`</label>
+              <textarea id="pasteInput" rows="3" placeholder="例：3.2 14 7.5 22 6.8 19 11 45 16 28 9.0 34"></textarea>
+              <div class="paste-actions">
+                <button id="applyPasteBtn" class="btn btn-primary btn-sm" type="button">套用賠率</button>
+                <button id="cancelPasteBtn" class="btn btn-ghost btn-sm" type="button">取消</button>
+              </div>
+            </div>
+
+            <div class="table-wrap compact-scroll">
+              <table class="data-table runner-table">
+                <thead>
+                  <tr>
+                    <th class="num">#</th>
+                    <th>馬匹 · 騎師 · 檔位</th>
+                    <th class="num">獨贏賠率</th>
+                    <th class="num">勝率%</th>
+                    <th class="center">退賽</th>
+                  </tr>
+                </thead>
+                <tbody id="runnerTbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Chart, Tickets & Quartet -->
+        <div class="ws-col">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>自稀釋與利潤曲線（HKJC Rule 3.7(b) 精確泊松）</h2>
+                <p class="card-sub">考慮自身注碼稀釋彩池與派彩份額後，隨每注注碼變化的預期淨利與 ROI</p>
+              </div>
+              <div class="seg-mini" role="group" aria-label="圖表指標">
+                <button id="chartProfitBtn" class="seg-btn active" type="button">預期淨利 $</button>
+                <button id="chartRoiBtn" class="seg-btn" type="button">預期 ROI %</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="dilutionChart"></canvas>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Top-K 四連環推薦注項（無約束最佳組合）</h2>
+                <p class="card-sub">按下注碼即時計算每注估計公眾金額、自稀釋後 $10 派彩與單注 EV%</p>
+              </div>
+              <div class="ticket-actions">
+                <select id="comboSort" class="select-sm" aria-label="排序方式">
+                  <option value="prob">按命中機率</option>
+                  <option value="ev">按單注 EV%</option>
+                </select>
+                <button id="copyCombosBtn" class="btn btn-ghost btn-sm" type="button">複製注項</button>
+                <button id="recordTradeBtn" class="btn btn-primary btn-sm" type="button">記錄模擬注單</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="num">#</th>
+                    <th>四連環組合</th>
+                    <th>馬名</th>
+                    <th class="num">機率 / 1 in N</th>
+                    <th class="num">估計公眾$</th>
+                    <th class="num">稀釋後 $10 派彩</th>
+                    <th class="num">單注 EV%</th>
+                  </tr>
+                </thead>
+                <tbody id="combosTbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>四重彩 Top-10 順序參考（合併彩池）</h2>
+                <p class="card-sub">展示同一組馬匹的順序機率及公平 $10 派彩（75% 淨池基準），供比較 QT/F4 槓桿</p>
+              </div>
+              <span id="modelParamNote" class="meta-badge num">g = (1.09, 0.95, 0.76, 0.67)</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="num">#</th>
+                    <th>順序組合（1→2→3→4）</th>
+                    <th class="num">機率%</th>
+                    <th class="num">1 in N</th>
+                    <th class="num">公平 $10 派彩</th>
+                    <th class="num">F4 ÷ QT 倍率</th>
+                  </tr>
+                </thead>
+                <tbody id="qtTbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        <p><strong>研究與模擬聲明：</strong>本工具僅供量化研究、即時監測與紙上模擬交易（Paper Trading），<strong>不會</strong>自動下注。模型參數以 2024/25 賽季訓練（樣本外 2025/26–2026/12 測試驗證）；歷史彩池總額 <code>T</code> 並未存檔，賽前賠率與臨場最終賠率亦存在漂移，多寶日更有集團競價，實戰請嚴守資金管理。</p>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 2: LEDGER ==================== -->
+    <section id="viewLedger" class="view-panel">
+      <div class="ledger-kpis">
+        <div class="kpi-tile">
+          <span class="kpi-label">已結算 / 總紀錄</span>
+          <strong id="lgCount" class="kpi-value num">0 / 0</strong>
+          <span id="lgPending" class="kpi-note num">待結算：0</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">命中次數 / 預期命中</span>
+          <strong id="lgHits" class="kpi-value num">0 / 0.00</strong>
+          <span class="kpi-note">與模型校準對照</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">累積投注額 (已結算)</span>
+          <strong id="lgStaked" class="kpi-value num">$0</strong>
+          <span id="lgPayout" class="kpi-note num">總派彩：$0</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">實測盈虧 (HK$ / ROI)</span>
+          <strong id="lgPnl" class="kpi-value num">$0</strong>
+          <span id="lgRoi" class="kpi-note num">ROI：0.0%</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">模型預測盈虧對照</span>
+          <strong id="lgPredPnl" class="kpi-value num">$0</strong>
+          <span id="lgPredRoi" class="kpi-note num">預測 ROI：0.0%</span>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>紙上模擬注單紀錄（Paper Trading Ledger）</h2>
+            <p class="card-sub">資料儲存於本機 <code>data/f4_paper_trades.json</code>；「一鍵核對賽果」會直接讀取 HKJC <code>resultsall</code> 官方派彩結算（歷史重播若設假設多寶 J &gt; 0，派彩仍以官方實派為準）。</p>
+          </div>
+          <button id="settleAllBtn" class="btn btn-primary btn-sm" type="button">一鍵核對賽果</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>日期 / 場次</th>
+                <th>狀態</th>
+                <th class="num">彩池設定 (J / T)</th>
+                <th class="num">注碼 (K × s)</th>
+                <th class="num">預測命中 / EV%</th>
+                <th>官方賽果</th>
+                <th class="num">派彩 / 淨盈虧</th>
+                <th class="center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
