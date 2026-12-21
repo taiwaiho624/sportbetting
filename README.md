@@ -7,6 +7,9 @@
 - **[三T（Triple Trio）勝率推算、歷史派彩與稀釋效應實證研究](reports/triple_trio_study.md)**
   - 數據範圍：2024/25 全季（88 個賽日）、2025/26 全季（88 個賽日）及 2026/27 至今（30 個賽日），共 **206 個本地賽日、618 場三T分關賽事、7,653 匹有效出賽馬**。
   - 內容：HKJC 三T官方規例核驗（25% 抽水、85% 正獎 / 15% 安慰獎、1/50 安慰獎上限、$2 靈活玩細分與不足 $10 正注回撥儲備）、Harville vs Discounted Harville（Lo–Bacon-Shone）校準、公眾單T與三T擠迫系數分析、Top-K 最佳組合 vs 複式/膽拖對比、精確 Poisson 自稀釋公式、15,000 次單季蒙地卡羅風險模擬。
+- **[孖T（Double Trio）及四連環／四重彩合併彩池量化研究](reports/dt_f4_study.md)**
+  - 數據範圍：同 206 個本地賽日全量賽事，共 **2,014 場賽事（2,007 場含完整賠率）、24,969 筆出賽馬紀錄、944 個孖T彩池**。
+  - 內容：4 匹馬 Discounted Harville 校準、孖T擠迫度與滾存率、四連環/四重彩共池驗證與多寶掃描、及 2,000 場全樣本獨贏 10%／連贏 12% 回扣複檢。
 
 ## 專案結構
 
@@ -14,11 +17,16 @@
 ├── data/
 │   ├── hkjc_tt_meetings.json      # 206 個本地賽日三T派彩與滾存資料
 │   ├── hkjc_tt_races.csv          # 618 場三T分關賽事基本資料與單T派彩
-│   └── hkjc_tt_runners.csv        # 7,699 筆馬匹名次與最終獨贏賠率
+│   ├── hkjc_tt_runners.csv        # 7,699 筆三T分關馬匹名次與最終獨贏賠率
+│   ├── hkjc_dt_pools.json         # 944 個本地孖T彩池紀錄（含滾存安慰獎）
+│   ├── hkjc_all_races.csv         # 2,014 場本地賽事全彩池派彩與元數據
+│   └── hkjc_all_runners.csv       # 24,969 筆全場馬匹名次與最終獨贏賠率
 ├── scripts/
-│   ├── scrape_hkjc_tt.py          # 從 racing.hkjc.com 擷取歷史賽果與賠率
+│   ├── scrape_hkjc_tt.py          # 從 racing.hkjc.com 擷取三T賽果與賠率
+│   ├── scrape_hkjc_dt_f4.py       # 斷點續傳擷取全量孖T、四連環、四重彩與賠率
 │   ├── analyze_triple_trio.py     # 三T建模、回測、自稀釋模擬與繪圖
 │   ├── analyze_single_trio.py     # 單場「單T」（23% 抽水）EV 統計顯著性檢定
+│   ├── analyze_dt_f4.py           # 孖T、四連環／四重彩與全樣本回扣分析繪圖
 │   └── build_webapp_data.py       # 打包研究結果與模擬 bucket 為 docs/data.js
 ├── docs/                          # GitHub Pages 互動式靜態網頁應用程式
 │   ├── index.html                 # 6 分頁研究儀表板與自稀釋計算機
@@ -28,10 +36,12 @@
 │   ├── .nojekyll                  # 略過 GitHub Pages Jekyll 建置
 │   └── vendor/chart.umd.min.js    # 本地化 Chart.js v4.4.7
 └── reports/
-    ├── triple_trio_study.md       # 完整研究報告（含單T EV 附錄）
+    ├── triple_trio_study.md       # 三T完整研究報告（含單T EV 附錄）
     ├── results_summary.json       # 三T所有量化指標摘要
     ├── single_trio_ev_summary.json # 單T EV 檢定結果摘要
-    └── figures/                   # 5 張研究圖表
+    ├── dt_f4_study.md             # 孖T與四連環／四重彩研究報告
+    ├── dt_f4_summary.json         # 孖T與四連環／四重彩指標摘要
+    └── figures/                   # 9 張研究圖表（fig1–fig9）
 ```
 
 ## 重現方式

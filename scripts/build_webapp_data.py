@@ -134,9 +134,13 @@ def main() -> None:
         for K in K_options
     }
 
+    dt_f4_path = BASE_DIR / "reports" / "dt_f4_summary.json"
+    dt_f4 = json.loads(dt_f4_path.read_text(encoding="utf-8")) if dt_f4_path.exists() else None
+
     payload = {
         "summary": summary,
         "singleTrio": single_trio,
+        "dtF4": dt_f4,
         "meetings": meetings_compact,
         "trioScatter": trio_scatter,
         "simBuckets": sim_buckets,
