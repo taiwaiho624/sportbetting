@@ -18,7 +18,15 @@
 ├── scripts/
 │   ├── scrape_hkjc_tt.py          # 從 racing.hkjc.com 擷取歷史賽果與賠率
 │   ├── analyze_triple_trio.py     # 三T建模、回測、自稀釋模擬與繪圖
-│   └── analyze_single_trio.py     # 單場「單T」（23% 抽水）EV 統計顯著性檢定
+│   ├── analyze_single_trio.py     # 單場「單T」（23% 抽水）EV 統計顯著性檢定
+│   └── build_webapp_data.py       # 打包研究結果與模擬 bucket 為 docs/data.js
+├── docs/                          # GitHub Pages 互動式靜態網頁應用程式
+│   ├── index.html                 # 6 分頁研究儀表板與自稀釋計算機
+│   ├── styles.css                 # 版面與視覺系統
+│   ├── app.js                     # Chart.js 圖表、表格篩選排序與 Rule 3.7(b) Poisson 計算
+│   ├── data.js                    # 打包後的前端數據
+│   ├── .nojekyll                  # 略過 GitHub Pages Jekyll 建置
+│   └── vendor/chart.umd.min.js    # 本地化 Chart.js v4.4.7
 └── reports/
     ├── triple_trio_study.md       # 完整研究報告（含單T EV 附錄）
     ├── results_summary.json       # 三T所有量化指標摘要
@@ -33,6 +41,12 @@ uv venv .venv
 uv pip install --python .venv/bin/python numpy scipy pandas beautifulsoup4 lxml requests matplotlib pypdf
 .venv/bin/python scripts/scrape_hkjc_tt.py
 .venv/bin/python scripts/analyze_triple_trio.py
+.venv/bin/python scripts/analyze_single_trio.py
+.venv/bin/python scripts/build_webapp_data.py
 ```
+
+## 互動網頁應用程式
+
+互動式研究儀表板存放於 [`docs/`](docs/)（無需後端伺服器，可直接以 GitHub Pages 部署），涵蓋：總覽、206 賽日派彩紀錄（篩選與排序）、模型校準與擠迫效應、即時 Rule 3.7(b) Poisson 自稀釋計算機、策略回測與蒙地卡羅風險、以及單T EV 檢定與 2026-12-20 沙田實例。
 
 > 免責聲明：本專案僅供統計建模、組合數學與市場微結構研究參考。

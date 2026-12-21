@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKJC 三T（Triple Trio）與單T量化研究報告</title>
+  <meta
+    name="description"
+    content="基於香港賽馬會 2024/25 至 2026/27 共 206 個本地賽日、618 場賽事與 7,653 匹出賽馬的實證研究：獨贏賠率推算勝率、單T/三T擠迫效應、精確自稀釋模擬與單季蒙地卡羅風險分析。"
+  />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e5a36'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='15' fill='%23f6f5f0'%3E3T%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Newsreader:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="masthead">
+        <div class="brand-group">
+          <h1 class="brand-title">HKJC 三T量化研究</h1>
+          <span class="brand-sub">2024/25 – 2026/27 實證資料庫（206 個賽日 · 618 場分關賽事）</span>
+        </div>
+        <div class="header-meta">
+          <span>更新：2026-12-20</span>
+          <a href="https://github.com/taiwaiho624/sportbetting" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        </div>
+      </div>
+      <nav class="tab-nav" id="main-tabs" aria-label="研究章節導航">
+        <button class="tab-btn active" id="tab-btn-overview" data-tab="overview">總覽</button>
+        <button class="tab-btn" id="tab-btn-payouts" data-tab="payouts">派彩紀錄</button>
+        <button class="tab-btn" id="tab-btn-calibration" data-tab="calibration">模型與擠迫</button>
+        <button class="tab-btn" id="tab-btn-simulator" data-tab="simulator">自稀釋計算機</button>
+        <button class="tab-btn" id="tab-btn-backtest" data-tab="backtest">回測與風險</button>
+        <button class="tab-btn" id="tab-btn-trio" data-tab="trio">單T 檢定與實例</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- TAB 1: OVERVIEW -->
+    <section class="tab-panel active" id="panel-overview" aria-labelledby="tab-btn-overview">
+      <div class="hero-lead">
+        <div class="section-eyebrow">Executive Summary · 核心結論</div>
+        <h2>無多寶必蝕、靠多寶理論上可轉正，但自稀釋同單季波動極大</h2>
+        <p>
+          透過香港賽馬會官方賽果頁擷取 <strong>2024/25 全季（88 賽日）</strong>、<strong>2025/26 全季（88 賽日）</strong>及
+          <strong>2026/27 至今（30 賽日）</strong>全部 <strong>206 個本地三T賽日</strong>、<strong>7,653 匹有效出賽馬</strong>。
+          分析顯示：單場「單T」（23% 抽水）無穩定正 EV；而三T喺<strong>無多寶</strong>（J = $0）時 Top-216 期望回報約
+          <strong>-14.0% 至 -18.4%</strong>，但加上常態 <strong>$2M 基礎多寶</strong> 或 <strong>$10M+ 累積多寶</strong> 後，
+          配合無約束最高機率選注，數學期望值可轉為正數——前提係嚴格控制單注注額，避開細池自稀釋。
+        </p>
+      </div>
+
+      <div class="kpi-grid" id="overview-kpis"></div>
+
+      <div class="finding-list">
+        <article class="finding-item">
+          <div class="finding-idx">FINDING 01 · 市場結構</div>
+          <h3>單T低估熱門，但三T超熱門額外擠迫 1.31×</h3>
+          <p>
+            單場單T嘅最熱門組合（Q5）實測 EV 比 -23% 抽水高逾 12 個百分點（約 -10.7%）；但去到三T正獎，
+            馬膽飛與電腦集團集中投注令 Q5 超熱門嘅正獎與安慰獎同樣額外擠迫 <strong>1.31×</strong>（對數相關 r = 0.451）。
+            真正最佳回報區間反而在 <strong>Q4 中度熱門（1 in 46k–139k，實測均值 1.42× 公平值）</strong>。
+          </p>
+        </article>
+        <article class="finding-item">
+          <div class="finding-idx">FINDING 02 · 稀釋紅線</div>
+          <h3>細池自稀釋食走利潤：$2 到 $100 歸零</h3>
+          <p>
+            現代常態三T總投注額僅約 <strong>HK$3.8M–$4.2M</strong>（如 2026-12-20 推算約 $3.79M）。
+            於 J = $2M 賽日買 Top-216：每注 <strong>$2 靈活玩</strong> 期望回報 <strong>+38.8%</strong>；
+            加至 <strong>$100/注</strong>（總本 $21,600）即跌到 <strong>+0.4%</strong>；去到 <strong>$500/注</strong> 更暴跌至 <strong>-45.1%</strong>。
+          </p>
+        </article>
+        <article class="finding-item">
+          <div class="finding-idx">FINDING 03 · 選注與波動</div>
+          <h3>無約束 Top-216 覆蓋率高 55%，但單季仍有 48% 蝕錢</h3>
+          <p>
+            同樣買 216 注，無約束 Top-216 平均正獎命中率 <strong>2.26%</strong>（安慰獎 <strong>11.35%</strong>），
+            大幅跑贏傳統「三關各 1膽4腳」（1.46% / 6.04%）。然而 15,000 次蒙地卡羅模擬顯示：
+            常態季買 Top-216（$2/注），平均一季僅中 <strong>1.76 次正獎</strong>，仍有 <strong>47.6% 機會整季虧損</strong>。
+          </p>
+        </article>
+      </div>
+
+      <div class="section-head">
+        <div class="section-eyebrow">Official Rules Verified · 官方規例核驗</div>
+        <h2>HKJC 三T彩池規則與派彩結構</h2>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-cell">
+          <div class="r-label">抽水率（Takeout）</div>
+          <div class="r-val">25.0%</div>
+          <div class="r-desc">淨彩池 = 0.75 × 總投注額 T（無輸注回扣）</div>
+        </div>
+        <div class="rule-cell">
+          <div class="r-label">正獎 / 安慰獎比例</div>
+          <div class="r-val">85% / 15%</div>
+          <div class="r-desc">正獎另加多寶 J（0.6375×T + J）；安慰獎為 0.1125×T</div>
+        </div>
+        <div class="rule-cell">
+          <div class="r-label">安慰獎 1/50 上限</div>
+          <div class="r-val">≤ 正獎 ÷ 50</div>
+          <div class="r-desc">144 個有派彩賽日中 22 次精準觸及上限</div>
+        </div>
+        <div class="rule-cell">
+          <div class="r-label">不足 $10 單位規則</div>
+          <div class="r-val">$2 靈活玩</div>
+          <div class="r-desc">如獨中為 $2 注，僅收 20% 派彩，80% 回撥多寶儲備</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">期望 ROI 隨多寶金額變化（Top-216）</h3>
+              <p class="panel-sub">對比未修正單T連乘 vs 擠迫修正後 $2 / $10 / $100 自稀釋曲線</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-overview-ev"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">無約束 Top-K vs 傳統複式／膽拖</h3>
+              <p class="panel-sub">正獎平均覆蓋率隨注數 K 增長曲線（對數座標）</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-overview-cov"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout crimson">
+        <strong>重要限制與免責聲明：</strong>本研究使用開跑前最終獨贏賠率（實戰落飛三T必須於頭關開跑前完成，第 2、3 關仍會有賠率漂移），亦未納入檔位、騎練、分段速度等額外因子。全部數據與模擬僅供統計與組合數學研究用途，不構成任何投注建議。
+      </div>
+    </section>
+
+    <!-- TAB 2: PAYOUTS -->
+    <section class="tab-panel" id="panel-payouts" aria-labelledby="tab-btn-payouts">
+      <div class="section-head">
+        <div class="section-eyebrow">Historical Ledger · 2024/25 – 2026/27</div>
+        <h2>歷史三T派彩與滾存紀錄（全部 206 個賽日）</h2>
+        <p>完整收錄沙田（ST）119 個及快活谷（HV）87 個本地賽日。期間共有 144 次有人中正獎（69.9%）、62 次無人中滾存（30.1%）。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">正獎派彩分佈（每 HK$10 注 · 對數區間）</h3>
+              <p class="panel-sub">中位數 HK$1.43M ｜ 均值 HK$3.28M ｜ 最高 HK$31.26M</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-div-hist"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">三T無人中滾存率（%）</h3>
+              <p class="panel-sub">按場地（沙田／快活谷）及馬季分類</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-rollover"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">賽日明細篩選與檢索</h3>
+            <p class="panel-sub">點擊欄位標題排序；標記「1/50上限」代表安慰獎精準等於正獎派彩的五十分之一</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <select id="filter-season" aria-label="篩選馬季">
+            <option value="all">全部馬季</option>
+            <option value="2026/27">2026/27</option>
+            <option value="2025/26">2025/26</option>
+            <option value="2024/25">2024/25</option>
+          </select>
+          <select id="filter-venue" aria-label="篩選場地">
+            <option value="all">全部場地（ST + HV）</option>
+            <option value="ST">沙田（ST）</option>
+            <option value="HV">快活谷（HV）</option>
+          </select>
+          <select id="filter-status" aria-label="篩選派彩狀態">
+            <option value="all">全部狀態</option>
+            <option value="paid">有人中正獎</option>
+            <option value="rollover">無人中滾存</option>
+            <option value="cap">觸及 1/50 安慰獎上限</option>
+          </select>
+          <input type="search" id="filter-search" placeholder="搜尋日期（如 2026/12）或組合..." aria-label="搜尋日期或組合" />
+          <span class="toolbar-count" id="ledger-count"></span>
+        </div>
+        <div class="table-scroll-box">
+          <div class="table-wrap">
+            <table class="data-table" id="ledger-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="d">日期 <span class="sort-indicator">▼</span></th>
+                  <th>馬季</th>
+                  <th>場地</th>
+                  <th>場次</th>
+                  <th>狀態</th>
+                  <th class="num sortable" data-sort="m">正獎派彩 ($10) <span class="sort-indicator"></span></th>
+                  <th class="num sortable" data-sort="c">安慰獎 ($10) <span class="sort-indicator"></span></th>
+                  <th>勝出組合</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CALIBRATION & CROWDING -->
+    <section class="tab-panel" id="panel-calibration" aria-labelledby="tab-btn-calibration">
+      <div class="section-head">
+        <div class="section-eyebrow">Model Calibration &amp; Market Microstructure</div>
+        <h2>獨贏賠率校準、單T預測與三T擠迫效應</h2>
+        <p>嚴格按時間切分：以 2024/25 全季（86 場乾淨賽日 / 258 場分關賽事）訓練，於 2025/26–2026/27（109 場乾淨賽日 / 327 場賽事）做樣本外驗證。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">HKJC 獨贏賠率冷熱偏差（n = 7,653）</h3>
+              <p class="panel-sub">市場正規化隱含勝率 vs 實際勝率（對角線代表完美校準）</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-flb"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">樣本外單T派彩預測（R² = 0.938）</h3>
+              <p class="panel-sub">公眾單T參數 (d1=0.720, d2=0.780, d3=0.862)，log-RMSE = 0.303（n = 323）</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-trio-scatter"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">單T優勢 vs 實際三T回報倍數（按機率五分位 · 非平手 n = 130）</h3>
+            <p class="panel-sub">揭示為何「直接套用單T公式」會大幅高估超熱門三T收益，亦解釋為何大冷門會受彩池封頂壓抑</p>
+          </div>
+        </div>
+        <div class="chart-wrap compact" style="margin-bottom:18px">
+          <canvas id="chart-crowding"></canvas>
+        </div>
+        <div class="table-wrap" style="margin-bottom:16px">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>五分位（冷→熱）</th>
+                <th class="num">中位派彩</th>
+                <th class="num">單T優勢 P/m</th>
+                <th class="num">TT/單T比值</th>
+                <th class="num">正獎擠迫</th>
+                <th class="num">安慰獎擠迫</th>
+                <th class="num">實測均值倍數</th>
+              </tr>
+            </thead>
+            <tbody id="crowding-tbody"></tbody>
+          </table>
+        </div>
+        <div class="callout turf">
+          <strong>結構性發現：</strong>Q5 超熱門區間嘅「三T額外擠迫度」於正獎（<strong>1.315×</strong>）同安慰獎（<strong>1.312×</strong>）幾乎完全一致，對數相關係數達 <strong>r = 0.451</strong>，證實膽拖飛與電腦集團確實喺三T熱門區造成額外分薄。
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">Harville vs Discounted Harville（Lo–Bacon-Shone）模型對比</h3>
+            <p class="panel-sub">訓練集 2024/25 → 樣本外測試集 2025/26–2026/27（數值越低越好）</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>模型</th>
+                <th>參數 (g1, g2, g3)</th>
+                <th class="num">訓練 Trio NLL</th>
+                <th class="num">測試 Trio NLL</th>
+                <th class="num">測試 Win NLL</th>
+              </tr>
+            </thead>
+            <tbody id="model-comp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">獨贏賠率區間實測表現（全部三T分關賽事）</h3>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>獨贏賠率區間</th>
+                <th class="num">樣本數</th>
+                <th class="num">平均賠率</th>
+                <th class="num">隱含勝率</th>
+                <th class="num">實際勝率</th>
+                <th class="num">實際上名率</th>
+                <th class="num">獨贏實測 ROI</th>
+              </tr>
+            </thead>
+            <tbody id="flb-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SIMULATOR -->
+    <section class="tab-panel" id="panel-simulator" aria-labelledby="tab-btn-simulator">
+      <div class="section-head">
+        <div class="section-eyebrow">Interactive Poisson Model · HKJC Rule 3.7(b)</div>
+        <h2>三T自稀釋與多寶 EV 實時計算機</h2>
+        <p>直接喺瀏覽器內以 30 個樣本外賽日真實機率分佈，運行 HKJC 官方 Rule 3.7(b) 離散 Poisson 自稀釋公式（含不足 $10 正注回撥規則），即時估算「買越重、分薄幾多」。</p>
+      </div>
+
+      <div class="sim-layout">
+        <aside class="sim-controls" aria-label="模擬參數設定">
+          <div class="control-group">
+            <div class="control-label">
+              <label for="sim-jackpot">多寶金額 J（Jackpot）</label>
+              <span class="control-readout" id="val-jackpot">HK$2.0M</span>
+            </div>
+            <input type="range" id="sim-jackpot" min="0" max="100" step="0.5" value="2" />
+            <div class="control-hint">常態賽日約 $2M；大額累積多寶常見 $10M–$40M</div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="sim-turnover">總投注額 T（我方落注前）</label>
+              <span class="control-readout" id="val-turnover">HK$4.2M</span>
+            </div>
+            <input type="range" id="sim-turnover" min="2" max="80" step="0.5" value="4.2" />
+            <label class="checkbox-row">
+              <input type="checkbox" id="sim-auto-t" checked />
+              自動連動 T = 3M + 0.6 × J（實證規模近似）
+            </label>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>買入注數 K（無約束 Top-K）</span>
+              <span class="control-readout" id="val-k">216 注</span>
+            </div>
+            <div class="chip-row" id="sim-k-chips">
+              <button class="chip-btn" data-k="50">50</button>
+              <button class="chip-btn" data-k="125">125</button>
+              <button class="chip-btn active" data-k="216">216</button>
+              <button class="chip-btn" data-k="500">500</button>
+              <button class="chip-btn" data-k="1000">1000</button>
+              <button class="chip-btn" data-k="2000">2000</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>每注金額 s（HK$）</span>
+              <span class="control-readout" id="val-stake">HK$10 / 注</span>
+            </div>
+            <div class="chip-row" id="sim-stake-chips">
+              <button class="chip-btn" data-s="2">$2</button>
+              <button class="chip-btn active" data-s="10">$10</button>
+              <button class="chip-btn" data-s="20">$20</button>
+              <button class="chip-btn" data-s="50">$50</button>
+              <button class="chip-btn" data-s="100">$100</button>
+              <button class="chip-btn" data-s="200">$200</button>
+              <button class="chip-btn" data-s="500">$500</button>
+            </div>
+            <div class="control-hint">HKJC 靈活玩：總本滿 $100 時每注最低 $2</div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="sim-crowd">熱門擠迫系數（vs 單T模型）</label>
+              <span class="control-readout" id="val-crowd">1.46×</span>
+            </div>
+            <input type="range" id="sim-crowd" min="1.0" max="2.5" step="0.02" value="1.46" />
+            <div class="control-hint">1.00× = 無額外擠迫；1.46× = 本研究實測 Q5 基準；2.00× = 極端集團擠迫</div>
+          </div>
+
+          <div class="formula-box">
+            Payout = [0.6375(T + B) + J] × s / max(10, S<sub>pub</sub> + s)
+          </div>
+        </aside>
+
+        <div>
+          <div class="sim-results-kpis">
+            <div class="kpi-item">
+              <div class="kpi-label">每場總注額 B</div>
+              <div class="kpi-value" id="sim-kpi-cost">—</div>
+              <div class="kpi-note" id="sim-kpi-pool">—</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">稀釋前理論 EV</div>
+              <div class="kpi-value" id="sim-kpi-nodil">—</div>
+              <div class="kpi-note">假設我方唔影響派彩</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">精確自稀釋後 EV</div>
+              <div class="kpi-value" id="sim-kpi-dil">—</div>
+              <div class="kpi-note" id="sim-kpi-drag">—</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">打和多寶臨界 J*</div>
+              <div class="kpi-value gold" id="sim-kpi-breakeven">—</div>
+              <div class="kpi-note" id="sim-kpi-cov">—</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">自稀釋曲線：EV vs 單注金額</h3>
+                  <p class="panel-sub">固定目前 J、T、K 與擠迫度，睇每注加碼如何分薄回報</p>
+                </div>
+              </div>
+              <div class="chart-wrap compact">
+                <canvas id="chart-sim-stake"></canvas>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">多寶敏感度：EV vs 多寶 J</h3>
+                  <p class="panel-sub">固定目前 K、s 與擠迫度（T 隨設定連動）</p>
+                </div>
+              </div>
+              <div class="chart-wrap compact">
+                <canvas id="chart-sim-jackpot"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout" id="sim-insight"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BACKTEST & VARIANCE -->
+    <section class="tab-panel" id="panel-backtest" aria-labelledby="tab-btn-backtest">
+      <div class="section-head">
+        <div class="section-eyebrow">Out-of-Sample Backtest &amp; Monte Carlo Risk</div>
+        <h2>歷史策略回測與單季波動風險模擬</h2>
+        <p>所有回測嚴格使用 2024/25 訓練出嘅 Discounted Harville 參數（無未來函數窺探）。同時以 15,000 次蒙地卡羅模擬揭示 88 賽日一季嘅真實盈虧分佈。</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">無約束 Top-K 歷史回測</h3>
+            <p class="panel-sub">切換訓練集（2024/25）、樣本外測試集（2025/26–26/27）與合併全 195 個乾淨賽日</p>
+          </div>
+          <div class="seg-group" id="bt-slice-group">
+            <button class="seg-btn active" data-slice="all">全部 195 場</button>
+            <button class="seg-btn" data-slice="test">樣本外 109 場</button>
+            <button class="seg-btn" data-slice="train">訓練集 86 場</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">注數 K</th>
+                <th class="num">每場成本 ($2 / $10)</th>
+                <th class="num">正獎平均覆蓋</th>
+                <th class="num">安慰獎覆蓋</th>
+                <th class="num">實際命中 / 預期</th>
+                <th class="num">安慰獎命中</th>
+                <th class="num">無稀釋 ROI</th>
+                <th class="num">稀釋 ROI ($2)</th>
+                <th class="num">稀釋 ROI ($10)</th>
+              </tr>
+            </thead>
+            <tbody id="bt-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">無約束 Top-K vs 傳統複式／膽拖（全 195 場）</h3>
+            <p class="panel-sub">相同注數下，數學最佳化組合覆蓋率遠勝對稱框式買法</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:16px">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>買法</th>
+                <th class="num">注數</th>
+                <th class="num">正獎覆蓋</th>
+                <th class="num">安慰獎覆蓋</th>
+                <th class="num">實中(安)</th>
+                <th class="num">稀釋 ROI ($10)</th>
+              </tr>
+            </thead>
+            <tbody id="struct-tbody"></tbody>
+          </table>
+        </div>
+        <div class="chart-wrap compact">
+          <canvas id="chart-struct-compare"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">15,000 次單季（88 賽日）蒙地卡羅風險指標</h3>
+            <p class="panel-sub">考慮實測擠迫度與精確 Poisson 自稀釋（即使 EV 為正仍有高虧損率）</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:16px">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>方案</th>
+                <th class="num">季本</th>
+                <th class="num">預期命中</th>
+                <th class="num">0中機率</th>
+                <th class="num">蝕錢機率</th>
+                <th class="num">中位 ROI</th>
+                <th class="num">均值 ROI</th>
+              </tr>
+            </thead>
+            <tbody id="mc-tbody"></tbody>
+          </table>
+        </div>
+        <div class="chart-wrap compact">
+          <canvas id="chart-mc-bars"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SINGLE TRIO & CASE STUDY -->
+    <section class="tab-panel" id="panel-trio" aria-labelledby="tab-btn-trio">
+      <div class="section-head">
+        <div class="section-eyebrow">Single-Race Trio Check &amp; Concrete Example</div>
+        <h2>單場「單T」有冇正 EV？及 2026-12-20 沙田實例</h2>
+        <p>獨立檢定 600 場乾淨非平手單T賽事（23% 抽水、無多寶、無回扣），並附當日沙田三T前 10 最高機率組合拆解。</p>
+      </div>
+
+      <div class="callout crimson" style="margin-top:0;margin-bottom:20px">
+        <strong>單T結論：單靠獨贏賠率，單T無穩定正 EV。</strong>
+        使用校準後 Discounted Harville 或 Ord-Harville 模型，喺全部 600 場賽事篩選 <code>預測 EV &gt; +5%</code>（P ≥ 1%）嘅合資格單T投注數目為 <strong>0 筆</strong>。
+        Top-1 雖然錄得 +5.0%，但標準誤高達 ±17.1%（t = +0.29），而且樣本外測試集已跌返 <strong>-8.7%</strong>；Top-20 更係統計顯著蝕錢（<strong>-10.9% ± 4.6%，t = -2.39</strong>）。
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">單T Top-K ROI（訓練 / 樣本外 / 全 600 場）</h3>
+              <p class="panel-sub">使用訓練集擬合之 Discounted Harville (0.883, 0.888, 0.902)</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-trio-roi"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">單T 模型隱含 EV 中位數（按機率五分位 · 全 600 場）</h3>
+              <p class="panel-sub">Naive Harville 會錯誤以為 Q5 有正 EV；折減校準後全部低於打和線</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-trio-quint"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">單T統計顯著性檢定明細（HK$10/注 · 600 場）</h3>
+          </div>
+          <div class="seg-group" id="trio-model-group">
+            <button class="seg-btn active" data-tmodel="disc_harville_train">Discounted Harville</button>
+            <button class="seg-btn" data-tmodel="naive_harville">Naive Harville (誤導參考)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">Top-K</th>
+                <th class="num">訓練 260 場 ROI</th>
+                <th class="num">測試 340 場 ROI</th>
+                <th class="num">全 600 場命中 / 預期</th>
+                <th class="num">全樣本 ROI ± SE</th>
+                <th class="num">t-stat</th>
+              </tr>
+            </thead>
+            <tbody id="trio-stat-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">實例拆解：2026-12-20 沙田三T（第 5、6、7 場）</h3>
+            <p class="panel-sub">當日多寶 HK$2.0M、反推總投注額 HK$3.79M、唯一中獎注為 $2 靈活玩（80% 餘額 HK$3,532,465 回撥儲備）</p>
+          </div>
+        </div>
+        <div class="case-strip" id="case-strip"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">排名</th>
+                <th>組合（R5 / R6 / R7）</th>
+                <th class="num">估算機率</th>
+                <th class="num">約 1 in</th>
+                <th class="num">單T模型同注額</th>
+                <th class="num">擠迫修正同注額 (1.46×)</th>
+                <th class="num">預期 $10 派彩</th>
+                <th class="num">估算單注 EV</th>
+              </tr>
+            </thead>
+            <tbody id="case-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>HKJC 三T量化研究專案 · 數據源自香港賽馬會官方賽果頁（2024/09/08 – 2026/12/20）</span>
+      <span>僅供統計建模與組合數學研究參考，並非投注或財務建議</span>
+    </div>
+  </footer>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
