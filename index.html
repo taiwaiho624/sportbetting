@@ -37,6 +37,7 @@
         <button class="tab-btn" id="tab-btn-simulator" data-tab="simulator">自稀釋計算機</button>
         <button class="tab-btn" id="tab-btn-backtest" data-tab="backtest">回測與風險</button>
         <button class="tab-btn" id="tab-btn-trio" data-tab="trio">單T 檢定與實例</button>
+        <button class="tab-btn" id="tab-btn-dtf4" data-tab="dtf4">孖T與四連環</button>
       </nav>
     </div>
   </header>
@@ -657,6 +658,146 @@
             </thead>
             <tbody id="case-tbody"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: DOUBLE TRIO, FIRST 4 & QUARTET -->
+    <section class="tab-panel" id="panel-dtf4" aria-labelledby="tab-btn-dtf4">
+      <div class="section-head">
+        <div class="section-eyebrow">Full-Card Expansion · 2,014 Races · 944 Double Trio Pools</div>
+        <h2>孖T（Double Trio）及四連環／四重彩合併彩池研究</h2>
+        <p>擴展至 2024/25–2026/27 全部 <strong>206 個本地賽日、2,007 場含賠率賽事、24,969 匹馬</strong>，實證檢定 2024/12–2025/07 Operator Reserve 加碼與 2025/09 恢復常態後之多寶價值，並以 2,000 場全樣本複檢獨贏 10% 與連贏 12% 回扣。</p>
+      </div>
+
+      <div class="kpi-grid" id="dtf4-kpis"></div>
+
+      <div class="callout turf" style="margin-top:0;margin-bottom:20px">
+        <strong>核心結論：</strong>無多寶（<code>J = $0</code>）時，孖T、四連環、四重彩均無穩定正 EV；但只揀 HKJC 多寶注入場次出手，<strong>四連環 Top-15（J = $1M–$2M）</strong>命中率達 <strong>31.6%</strong>、自稀釋僅 <strong>0.1–0.2 個百分點</strong>，係散戶風險回報比最乾淨嘅選擇。同時，<strong>孖T</strong> 滾存率僅 <strong>1.38%</strong>、超熱門擠迫度僅 <strong>1.10×</strong>（遠低於三T嘅 1.46×），逢 <code>J = $0.5M–$1M+</code> 亦有明確正 EV。
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">孖T Top-100 EV vs 多寶金額 J</h3>
+              <p class="panel-sub">擠迫修正 1.10×、Rule 3.7(b) Poisson 自稀釋（T = $2.0M + 0.5J）</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-dt-ev"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">四連環 Top-15 EV vs 單場多寶 J</h3>
+              <p class="panel-sub">共池深度高（T = $2.8M + 1.1J）：$1 至 $100 曲線幾乎完全重疊</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-f4-ev"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">四連環與四重彩 模型隱含 EV 中位數（J = $0）</h3>
+              <p class="panel-sub">4 匹馬折減 MLE (1.092, 0.954, 0.761, 0.669) 修正熱門假象</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-f4-quint"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">HKJC 全彩池橫向 ROI 對比</h3>
+              <p class="panel-sub">左 8 條：常態無多寶（實測／模型）；右 2 條：注入 $1M 多寶模型 EV</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-pool-compare"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">孖T歷史分組統計（含 Operator Reserve 政策演變 · n = 942）</h3>
+            <p class="panel-sub">140 週年（2024/12–2025/07）曾加碼至 5.0%，2025/09/07 起已恢復至 0.5%；13 次無人中安慰獎 ÷ 頭關單T中位比值 0.90×</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>分組</th>
+                <th class="num">彩池數</th>
+                <th class="num">無人中滾存</th>
+                <th class="num">滾存率</th>
+                <th class="num">正獎中位數 ($10)</th>
+                <th class="num">正獎均值 ($10)</th>
+              </tr>
+            </thead>
+            <tbody id="dt-regime-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">孖T擠迫度五分位與無約束 Top-K 回測（n = 900–911）</h3>
+            <p class="panel-sub">厚尾提示：Top-100 ($1) 原始回測 +65.9% ± 54.2%，但扣走頭 3 場極端大獎（最高 470.9×）即跌至 -3.0%</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>五分位（冷→熱）</th>
+                <th class="num">中位派彩</th>
+                <th class="num">單T模型 P/m</th>
+                <th class="num">vs 實際單T擠迫</th>
+                <th class="num">vs 單T模型擠迫</th>
+                <th class="num">實測均值 D×P/10</th>
+              </tr>
+            </thead>
+            <tbody id="dt-crowd-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">全樣本（約 2,000 場）獨贏與連贏回扣複檢</h3>
+            <p class="panel-sub">驗證 10%（獨贏）／12%（連贏）輸注回扣（單張飛輸注 ≥ HK$10,000）喺 3 倍樣本量下嘅表現</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>策略</th>
+                <th class="num">場數</th>
+                <th class="num">無回扣 ROI</th>
+                <th class="num">含回扣 ROI ± SE</th>
+                <th class="num">t-stat</th>
+                <th class="num">樣本外 (25/26–26/27)</th>
+              </tr>
+            </thead>
+            <tbody id="rebate-recheck-tbody"></tbody>
+          </table>
+        </div>
+        <div class="callout crimson">
+          <strong>實戰限制：</strong>歷史賽果頁未提供開跑前多寶 <code>J</code> 同臨場投注額 <code>T</code>；四連環及孖T多寶掃描屬情境建模。若大賽日宣傳令單場投注額暴增（例如 <code>J=$2M, T=$8M</code>），派彩率會回落至 ~100%，落注前須核對臨場池額。
         </div>
       </div>
     </section>

@@ -13,6 +13,7 @@
   const MEETINGS = D.meetings;
   const SCATTER = D.trioScatter;
   const BUCKETS = D.simBuckets;
+  const DTF4 = D.dtF4;
 
   const COLORS = {
     turf: "#0E5A36",
@@ -152,7 +153,11 @@
   const renderedTabs = new Set();
   function activateTab(tabId) {
     document.querySelectorAll(".tab-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tab === tabId);
+      const isActive = b.dataset.tab === tabId;
+      b.classList.toggle("active", isActive);
+      if (isActive && b.scrollIntoView) {
+        b.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+      }
     });
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("active", p.id === "panel-" + tabId);
@@ -165,6 +170,7 @@
       if (tabId === "simulator") renderSimulatorInit();
       if (tabId === "backtest") renderBacktest();
       if (tabId === "trio") renderTrioTab();
+      if (tabId === "dtf4") renderDtF4Tab();
     } else {
       // Trigger Chart.js resize on visible tab
       setTimeout(() => {
@@ -949,6 +955,192 @@
       .join("");
   }
 
+  /* -------------------- TAB 7: DOUBLE TRIO, FIRST 4 & QUARTET -------------------- */
+  function renderDtF4Tab() {
+    if (!DTF4) return;
+    const dt = DTF4.double_trio;
+    const fq = DTF4.f4_quartet;
+    const f4_j1 = fq.f4_jackpot_sweep_k15.find((x) => x.jackpot_M === 1.0);
+    const f4_j2 = fq.f4_jackpot_sweep_k15.find((x) => x.jackpot_M === 2.0);
+    const qg = DTF4.models.qt_disc_train;
+
+    const kpis = [
+      { label: "孖T有效彩池", val: fmtInt(dt.stats.overall.n_pools), note: `滾存率 ${fmtPct(dt.stats.overall.rollover_rate, 2, false)}（遠低於三T 30.1%）`, cls: "" },
+      { label: "孖T正獎中位數 ($10)", val: fmtHKD(dt.stats.overall.main_median), note: `Q5 擠迫 ${dt.crowding_factor_used.toFixed(2)}×（三T 為 1.46×）`, cls: "gold" },
+      { label: "四連環／四重彩樣本", val: fmtInt(fq.stats.n_races), note: `MLE g=(${qg.g1.toFixed(2)}, ${qg.g2.toFixed(2)}, ${qg.g3.toFixed(2)}, ${qg.g4.toFixed(2)})`, cls: "" },
+      { label: "四連環 Top-15 ($1M / $2M)", val: `${fmtPct(f4_j1.roi_s10, 1, true)} / ${fmtPct(f4_j2.roi_s10, 1, true)}`, note: "命中率 31.6% · 自稀釋僅 ~0.1–0.2pp", cls: "pos" },
+    ];
+    document.getElementById("dtf4-kpis").innerHTML = kpis
+      .map(
+        (k) => `
+      <div class="kpi-item">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value ${k.cls}">${k.val}</div>
+        <div class="kpi-note">${k.note}</div>
+      </div>`
+      )
+      .join("");
+
+    // DT EV vs Jackpot
+    const djs = dt.jackpot_sweep_k100;
+    charts["dt-ev"] = new Chart(document.getElementById("chart-dt-ev"), {
+      type: "line",
+      data: {
+        labels: djs.map((r) => "$" + r.jackpot_M + "M"),
+        datasets: [
+          { label: "無額外擠迫 ($1)", data: djs.map((r) => +(r.roi_nocrowd_s1 * 100).toFixed(1)), borderColor: COLORS.slate, borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0, tension: 0.25 },
+          { label: `擠迫 ${dt.crowding_factor_used.toFixed(2)}× · $1 靈活玩`, data: djs.map((r) => +(r.roi_s1 * 100).toFixed(1)), borderColor: COLORS.turf, borderWidth: 2.3, pointRadius: 3.5, tension: 0.25 },
+          { label: `擠迫 ${dt.crowding_factor_used.toFixed(2)}× · $10 正注`, data: djs.map((r) => +(r.roi_s10 * 100).toFixed(1)), borderColor: COLORS.navy, borderWidth: 2, pointRadius: 3, tension: 0.25 },
+          { label: `擠迫 ${dt.crowding_factor_used.toFixed(2)}× · $50/注`, data: djs.map((r) => +(r.roi_s50 * 100).toFixed(1)), borderColor: COLORS.crimson, borderWidth: 2, pointRadius: 3, tension: 0.25 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 8 } } },
+        scales: {
+          x: { title: { display: true, text: "注入／滾存多寶 J (HK$)" } },
+          y: { ticks: { callback: (v) => v + "%" }, grid: { color: (c) => (c.tick.value === 0 ? "#9C9688" : COLORS.grid) } },
+        },
+      },
+    });
+
+    // First 4 EV vs Jackpot
+    const fjs = fq.f4_jackpot_sweep_k15;
+    charts["f4-ev"] = new Chart(document.getElementById("chart-f4-ev"), {
+      type: "line",
+      data: {
+        labels: fjs.map((r) => "$" + r.jackpot_M + "M"),
+        datasets: [
+          { label: "$1 靈活玩 (B=$15)", data: fjs.map((r) => +(r.roi_s1 * 100).toFixed(1)), borderColor: COLORS.turf, borderWidth: 2.4, pointRadius: 4, tension: 0.25 },
+          { label: "$10 正注 (B=$150)", data: fjs.map((r) => +(r.roi_s10 * 100).toFixed(1)), borderColor: COLORS.navy, borderDash: [4, 3], borderWidth: 2, pointRadius: 3, tension: 0.25 },
+          { label: "$100/注 (B=$1,500)", data: fjs.map((r) => +(r.roi_s100 * 100).toFixed(1)), borderColor: COLORS.crimson, borderDash: [2, 2], borderWidth: 2, pointRadius: 3, tension: 0.25 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 8 } } },
+        scales: {
+          x: { title: { display: true, text: "單場多寶注入 J (HK$)" } },
+          y: { ticks: { callback: (v) => v + "%" }, grid: { color: (c) => (c.tick.value === 0 ? "#9C9688" : COLORS.grid) } },
+        },
+      },
+    });
+
+    // First 4 & Quartet Quintiles
+    const qLbls = ["Q1 大冷", "Q2 中冷", "Q3 中間", "Q4 中熱", "Q5 超熱"];
+    charts["f4-quint"] = new Chart(document.getElementById("chart-f4-quint"), {
+      type: "bar",
+      data: {
+        labels: qLbls,
+        datasets: [
+          { label: "四連環 (Naive 誤導)", data: fq.f4_quintiles.map((r) => +(r.med_ev_n * 100).toFixed(1)), backgroundColor: COLORS.gold, borderRadius: 3 },
+          { label: "四連環 (Disc 校準)", data: fq.f4_quintiles.map((r) => +(r.med_ev_d * 100).toFixed(1)), backgroundColor: COLORS.turf, borderRadius: 3 },
+          { label: "四重彩 (Disc 校準)", data: fq.qt_quintiles.map((r) => +(r.med_ev_d * 100).toFixed(1)), backgroundColor: COLORS.navy, borderRadius: 3 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 8 } } },
+        scales: { y: { ticks: { callback: (v) => v + "%" }, grid: { color: (c) => (c.tick.value === 0 ? "#9C9688" : COLORS.grid) } } },
+      },
+    });
+
+    // Cross-pool comparison
+    const rb = DTF4.full_sample_rebate_recheck;
+    const q10 = rb.quinella_topk.find((x) => x.K === 10);
+    const f4_15 = fq.f4_backtest.all.find((x) => x.K === 15);
+    const qt_24 = fq.qt_backtest.all.find((x) => x.K === 24);
+    const dt_j0 = djs.find((x) => x.jackpot_M === 0.0);
+    const dt_j1 = djs.find((x) => x.jackpot_M === 1.0);
+    const trio10 = ST.topk_results.disc_harville_train.find((x) => x.K === 10).all.roi;
+    const cmpVals = [
+      rb.win_top1_fav.roi_noreb, rb.win_top1_fav.roi_reb10,
+      q10.roi_noreb, q10.roi_reb12, trio10, f4_15.roi, qt_24.roi,
+      dt_j0.roi_s1, dt_j1.roi_s1, f4_j1.roi_s10,
+    ].map((v) => +(v * 100).toFixed(1));
+    charts["pool-cmp"] = new Chart(document.getElementById("chart-pool-compare"), {
+      type: "bar",
+      data: {
+        labels: ["Win(無)", "Win(10%)", "Q10(無)", "Q10(12%)", "單T10", "F4-15", "QT-24", "DT(J=0)", "DT($1M)", "F4($1M)"],
+        datasets: [
+          {
+            label: "ROI (%)",
+            data: cmpVals,
+            backgroundColor: cmpVals.map((v) => (v >= 0 ? COLORS.turf : COLORS.crimson)),
+            borderRadius: 3,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y > 0 ? "+" : ""}${ctx.parsed.y}%` } } },
+        scales: { y: { ticks: { callback: (v) => v + "%" }, grid: { color: (c) => (c.tick.value === 0 ? "#9C9688" : COLORS.grid) } } },
+      },
+    });
+
+    // DT Regime Table
+    const regRows = [
+      ["全部孖T", dt.stats.overall],
+      ["沙田（ST）", dt.stats.by_venue.ST],
+      ["快活谷（HV）", dt.stats.by_venue.HV],
+      ...Object.entries(dt.stats.by_regime),
+    ];
+    document.getElementById("dt-regime-tbody").innerHTML = regRows
+      .map(
+        ([lbl, st]) => `
+      <tr>
+        <td><strong>${lbl}</strong></td>
+        <td class="num">${fmtInt(st.n_pools)}</td>
+        <td class="num">${fmtInt(st.n_rollover)}</td>
+        <td class="num">${(st.rollover_rate * 100).toFixed(2)}%</td>
+        <td class="num">${fmtHKD(st.main_median)}</td>
+        <td class="num">${fmtHKD(st.main_mean)}</td>
+      </tr>`
+      )
+      .join("");
+
+    // DT Crowding Table
+    document.getElementById("dt-crowd-tbody").innerHTML = dt.crowding_quintiles
+      .map(
+        (r, i) => `
+      <tr>
+        <td><strong>${qLbls[i]}</strong></td>
+        <td class="num">${fmtHKD(r.med_div)}</td>
+        <td class="num">${r.med_p_over_m.toFixed(2)}×</td>
+        <td class="num">${r.med_crowd_vs_trio_act.toFixed(2)}×</td>
+        <td class="num">${r.med_crowd_vs_trio_mod.toFixed(2)}×</td>
+        <td class="num ${r.mean_actual_over_fair >= 1 ? "val-pos" : "val-neg"}">${r.mean_actual_over_fair.toFixed(2)}×</td>
+      </tr>`
+      )
+      .join("");
+
+    // Full-sample rebate recheck table
+    const wf = rb.win_top1_fav;
+    const rebRows = [
+      { name: "獨贏 Top-1 大熱門（10% 回扣）", n: wf.n, r0: wf.roi_noreb, r1: wf.roi_reb10, se: wf.se_reb10, t: wf.t_reb10, te: null },
+      ...rb.quinella_topk.map((q) => ({ name: `連贏 Q Top-${q.K}（12% 回扣）`, n: q.n, r0: q.roi_noreb, r1: q.roi_reb12, se: q.se_reb12, t: q.t_stat, te: q.test_reb12 })),
+    ];
+    document.getElementById("rebate-recheck-tbody").innerHTML = rebRows
+      .map(
+        (r) => `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td class="num">${fmtInt(r.n)}</td>
+        <td class="num ${roiClass(r.r0)}">${fmtPct(r.r0, 1, true)}</td>
+        <td class="num ${roiClass(r.r1)}">${fmtPct(r.r1, 1, true)} ± ${(r.se * 100).toFixed(1)}%</td>
+        <td class="num">${r.t >= 0 ? "+" : ""}${r.t.toFixed(2)}</td>
+        <td class="num ${r.te !== null ? roiClass(r.te) : ""}">${r.te !== null ? fmtPct(r.te, 1, true) : "—"}</td>
+      </tr>`
+      )
+      .join("");
+  }
+
   let resizeTimer = null;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
@@ -959,6 +1151,6 @@
 
   /* -------------------- BOOT -------------------- */
   const hashTab = location.hash.replace("#", "");
-  const validTabs = ["overview", "payouts", "calibration", "simulator", "backtest", "trio"];
+  const validTabs = ["overview", "payouts", "calibration", "simulator", "backtest", "trio", "dtf4"];
   activateTab(validTabs.includes(hashTab) ? hashTab : "overview");
 })();
