@@ -17,10 +17,12 @@
 │   └── hkjc_tt_runners.csv        # 7,699 筆馬匹名次與最終獨贏賠率
 ├── scripts/
 │   ├── scrape_hkjc_tt.py          # 從 racing.hkjc.com 擷取歷史賽果與賠率
-│   └── analyze_triple_trio.py     # 建模、回測、自稀釋模擬與繪圖
+│   ├── analyze_triple_trio.py     # 三T建模、回測、自稀釋模擬與繪圖
+│   └── analyze_single_trio.py     # 單場「單T」（23% 抽水）EV 統計顯著性檢定
 └── reports/
-    ├── triple_trio_study.md       # 完整研究報告
-    ├── results_summary.json       # 所有量化指標摘要
+    ├── triple_trio_study.md       # 完整研究報告（含單T EV 附錄）
+    ├── results_summary.json       # 三T所有量化指標摘要
+    ├── single_trio_ev_summary.json # 單T EV 檢定結果摘要
     └── figures/                   # 5 張研究圖表
 ```
 
